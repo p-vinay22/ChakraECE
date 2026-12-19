@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ChakraECE · Pocket lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --mint: #5ef1c4;
+      --dim: #aabbd4;
+      --line: #293c5b;
+      --amber: #ffc577;
+    }
+    body {
+      margin: 0;
+      background: #080f1e;
+      color: #f0f6ff;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1060px, 94%);
+      margin: auto;
+      padding: 22px 0;
+    }
+    header,
+    footer,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      font-size: 23px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    header svg {
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    em {
+      color: var(--mint);
+      font-style: normal;
+    }
+    small,
+    footer {
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    nav {
+      margin: 24px 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #0b1528;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px;
+      min-width: 0;
+    }
+    button,
+    select,
+    input[type="range"] {
+      cursor: pointer;
+    }
+    button {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    button:hover {
+      border-color: var(--mint);
+    }
+    button[aria-pressed="true"] {
+      color: #06291f;
+      background: var(--mint);
+      border-color: transparent;
+    }
+    :focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 33px);
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    p {
+      color: var(--dim);
+      margin: 8px 0 18px;
+    }
+    #reset {
+      padding: 8px 16px;
+      color: var(--mint);
+    }
+    #bench {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    article,
+    aside,
+    details {
+      background: #101d33;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      min-width: 0;
+    }
+    article {
+      background: linear-gradient(140deg, #152944, #0c192e);
+    }
+    #meter {
+      font:
+        600 clamp(27px, 5vw, 42px)/1.35 ui-monospace,
+        monospace;
+      color: var(--mint);
+      overflow-wrap: anywhere;
+    }
+    #metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    #metrics div {
+      flex: 1;
+      min-width: 100px;
+    }
+    strong {
+      display: block;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+    }
+    label {
+      color: var(--dim);
+      font-size: 14px;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .field + .field {
+      margin-top: 15px;
+    }
+    input {
+      width: 100%;
+      accent-color: var(--mint);
+    }
+    select {
+      width: 95px;
+    }
+    input[type="range"] {
+      padding: 0;
+      margin: 12px 0 0;
+    }
+    #plot svg {
+      display: block;
+      width: 100%;
+      margin: 16px auto 0;
+      max-height: 300px;
+    }
+    #plot text {
+      fill: #bccfe6;
+      font: 12px system-ui;
+    }
+    details {
+      margin: 16px 0;
+      line-height: 1.75;
+      color: #cfdef1;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+      color: white;
+    }
+    code {
+      color: var(--mint);
+      font-size: 15px;
+    }
+    footer {
+      padding: 7px 0;
+    }
+    a {
+      color: var(--mint);
+    }
+    table {
+      width: 100%;
+      text-align: center;
+      margin-top: 14px;
+      table-layout: fixed;
+    }
+    th {
+      font: 14px monospace;
+      color: var(--dim);
+    }
+    td button {
+      width: 100%;
+      font-size: 19px;
+    }
+    #warning {
+      color: var(--amber);
+    }
+    @media (max-width: 730px) {
+      #bench {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      article,
+      aside,
+      details {
+        padding: 15px;
+      }
+      nav {
+        gap: 5px;
+        margin: 18px 0;
+      }
+      nav button {
+        padding: 11px 2px;
+        font-size: 13px;
+      }
+      main {
+        padding: 16px 0;
+      }
+      p {
+        font-size: 14px;
+      }
+      #metrics {
+        gap: 6px;
+      }
+      #metrics div {
+        min-width: 80px;
+      }
+      strong {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span
+        ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#5ef1c4" />
+          <path
+            d="M4 18h6l4-10 6 18 4-10h6"
+            stroke="#082039"
+            stroke-width="2.7"
+            fill="none"
+            stroke-linejoin="round"
+          /></svg
+        >Chakra<em>ECE</em></span
+      ><small>Pocket lab · v0.1</small>
+    </header>
+    <nav aria-label="Experiment"></nav>
+    <div class="row">
+      <h1></h1>
+      <button id="reset">Reset</button>
+    </div>
+    <p id="intro"></p>
+    <div id="bench">
+      <article>
+        <small id="caption"></small>
+        <div id="meter" aria-live="polite"></div>
+        <div id="warning" role="alert"></div>
+        <div id="plot"></div>
+        <div id="metrics"></div>
+      </article>
+      <aside id="controls"></aside>
+    </div>
+    <details open>
+      <summary>How it works</summary>
+      <div id="work"></div>
+    </details>
+    <footer>
+      ChakraECE · MIT<a href="https://github.com/p-vinay22/ChakraECE/issues"
+        >Report an issue ↗</a
+      >
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    // Calculations use SI units. The K-map uses A as the most significant bit.
+    function lowpass(r, c, f) {
+      const tau = r * c,
+        fc = 1 / (2 * Math.PI * tau);
+      return {
+        tau,
+        fc,
+        db: -20 * Math.log10(Math.hypot(1, f / fc)),
+        phase: (-Math.atan(f / fc) * 180) / Math.PI,
+      };
+    }
+    function divider(v, r1, r2, rl = Infinity) {
+      const bottom = 1 / (1 / r2 + 1 / rl);
+      return {
+        out: (v * bottom) / (r1 + bottom),
+        ideal: (v * r2) / (r1 + r2),
+        current: v / (r1 + bottom),
+      };
+    }
+    function mos(vgs, vds, vt, k) {
+      const v = vgs - vt;
+      if (v <= 0) return { id: 0, region: "Cutoff" };
+      if (vds < v - Number.EPSILON * Math.max(v, vds))
+        return { id: k * (v * vds - (vds * vds) / 2), region: "Triode" };
+      return { id: (k * v * v) / 2, region: "Saturation" };
+    }
+    // Enumerate every cube, then find a cover with fewest terms, breaking ties by literal count.
+    function simplify(bits) {
+      if (!bits) return "0";
+      const best = new Map([[0, { terms: [], cost: 0 }]]);
+      for (let mask = 0; mask < 8; mask++) {
+        for (let val = 0; val < 8; val++) {
+          if ((mask & val) !== val) continue;
+          let cells = 0,
+            term = "",
+            cost = 0;
+          for (let i = 0; i < 8; i++) if ((i & mask) === val) cells |= 1 << i;
+          if (cells & ~bits) continue;
+          for (let b = 2; b >= 0; b--)
+            if (mask & (1 << b)) {
+              term += "ABC"[2 - b] + (val & (1 << b) ? "" : "′");
+              cost++;
+            }
+          for (const [covered, prev] of [...best]) {
+            const union = covered | cells,
+              old = best.get(union);
+            const terms = [...prev.terms, term || "1"],
+              total = prev.cost + cost;
+            if (
+              !old ||
+              terms.length < old.terms.length ||
+              (terms.length === old.terms.length && total < old.cost)
+            )
+              best.set(union, { terms, cost: total });
+          }
+        }
+      }
+      return best.get(bits).terms.join(" + ");
+    }
+    // UI
+    const $ = (s) => document.querySelector(s);
+    const fmt = (n) => Number(n.toPrecision(4)).toString();
+    function eng(n, u) {
+      const e =
+        n === 0
+          ? 0
+          : Math.max(-4, Math.min(3, Math.floor(Math.log10(Math.abs(n)) / 3)));
+      return (
+        fmt(n / 1000 ** e) +
+        " " +
+        ["p", "n", "µ", "m", "", "k", "M", "G"][e + 4] +
+        u
+      );
+    }
+    const ohm = ["Ω", "kΩ", "MΩ"],
+      volt = ["V"];
+    const labs = [
+      [
+        "RC filter",
+        "RC low-pass filter",
+        "Move the frequency slider to see which signals pass through the filter.",
+        "Cutoff frequency",
+        [
+          ["Resistance R", 10, ohm, 1],
+          ["Capacitance C", 100, ["pF", "nF", "µF"], 1],
+          ["Test frequency", 1, ["Hz", "kHz", "MHz"], 1],
+        ],
+      ],
+      [
+        "Divider",
+        "Loaded voltage divider",
+        "Connect a load across R₂ and watch the output voltage drop.",
+        "Output voltage",
+        [
+          ["Input voltage", 5, volt],
+          ["Top resistor R₁", 10, ohm, 1],
+          ["Bottom resistor R₂", 10, ohm, 1],
+          ["Load Rₗ", 10, ohm, 1],
+        ],
+      ],
+      [
+        "NMOS",
+        "NMOS output curve",
+        "Change gate and drain voltages to explore cutoff, triode and saturation.",
+        "Drain current",
+        [
+          ["Gate voltage VGS", 1.8, volt],
+          ["Drain voltage VDS", 1, volt],
+          ["Threshold VT", 0.6, volt],
+          ["Gain factor k", 1, ["mA/V²", "µA/V²"]],
+        ],
+      ],
+      [
+        "K-map",
+        "3-variable Karnaugh map",
+        "Tap cells to toggle 0 and 1. Adjacent groups can wrap across the left and right edges.",
+        "Minimum sum of products",
+        [],
+      ],
+    ];
+    let active = 0,
+      bits = 0x99;
+    const scales = { k: 1e3, M: 1e6, p: 1e-12, n: 1e-9, µ: 1e-6, m: 1e-3 };
+    function metric(...pairs) {
+      $("#metrics").innerHTML = pairs
+        .map(
+          ([name, value]) =>
+            "<div><small>" +
+            name +
+            "</small><strong>" +
+            value +
+            "</strong></div>",
+        )
+        .join("");
+    }
+    function explain(formula, description) {
+      $("#work").innerHTML = "<code>" + formula + "</code><br>" + description;
+    }
+    function graph(fn, xmax, ymin, ymax, xx, xlabel, ylabel, xtick, ytick) {
+      const X = (x) => 48 + (288 * x) / xmax,
+        Y = (y) => 166 - (140 * (y - ymin)) / (ymax - ymin);
+      let s =
+        '<svg role="img" aria-label="' +
+        ylabel +
+        " versus " +
+        xlabel +
+        '" viewBox="0 0 360 217">';
+      const label = (x, y, str, a = "middle") =>
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" text-anchor="' +
+        a +
+        '">' +
+        str +
+        "</text>";
+      s += label(48, 13, ylabel, "start") + label(192, 213, xlabel);
+      for (let i = 0; i <= 4; i++) {
+        const x = (xmax * i) / 4,
+          y = ymin + ((ymax - ymin) * i) / 4;
+        s +=
+          '<path d="M48 ' +
+          Y(y) +
+          "h288 M" +
+          X(x) +
+          ' 26v140" stroke="#30445f"/>';
+        s += label(41, Y(y) + 4, ytick(y), "end") + label(X(x), 185, xtick(x));
+      }
+      let d = "";
+      for (let i = 0; i <= 240; i++) {
+        const x = (i * xmax) / 240;
+        d += (i ? "L" : "M") + X(x).toFixed(2) + " " + Y(fn(x)).toFixed(2);
+      }
+      $("#plot").innerHTML =
+        s +
+        '<path d="' +
+        d +
+        '" stroke="#5ef1c4" stroke-width="3" fill="none"/>' +
+        '<path d="M' +
+        X(xx) +
+        ' 26v140" stroke="#ffc577" stroke-dasharray="4 4"/>' +
+        '<circle cx="' +
+        X(xx) +
+        '" cy="' +
+        Y(fn(xx)) +
+        '" r="5" fill="#ffc577"/></svg>';
+    }
+    function range(label, min, max, val) {
+      $("#slider").innerHTML =
+        '<label for="s">' +
+        label +
+        '</label><input id="s" type="range" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="any" value="' +
+        val +
+        '">';
+    }
+    function draw(fromSlider = false) {
+      if (active === 3) return map();
+      const a = labs[active][4].map((field, i) => {
+        const el = $("#i" + i),
+          n = el.valueAsNumber,
+          unit = $("#u" + i).value;
+        const valid =
+          Number.isFinite(n) &&
+          n <= 1e6 &&
+          n >= 0 &&
+          (n >= 1e-6 ||
+            (n === 0 &&
+              ((active === 2 && i < 3) || (active === 1 && i === 0))));
+        el.setAttribute("aria-invalid", !valid);
+        return valid ? n * (scales[unit[0]] || 1) : NaN;
+      });
+      const invalid = a.findIndex(Number.isNaN);
+      $("#warning").textContent = "";
+      if (invalid !== -1) {
+        for (const id of ["meter", "plot", "metrics", "slider", "work"])
+          $("#" + id).innerHTML = "";
+        $("#warning").textContent =
+          labs[active][4][invalid][0] +
+          ": enter 0.000001 to 1,000,000 in the selected unit. Zero is also allowed for DC voltages.";
+        return;
+      }
+      const [x, y, z, k] = a;
+      if (active === 0) {
+        const { tau, fc, db, phase } = lowpass(x, y, z);
+        $("#meter").textContent = eng(fc, "Hz");
+        const position = Math.log10(z / fc),
+          span = Math.max(2, Math.ceil(Math.abs(position)));
+        graph(
+          (t) => -20 * Math.log10(Math.hypot(1, 10 ** (t - span))),
+          2 * span,
+          -20 * span - 1,
+          0,
+          position + span,
+          "Frequency / cutoff (log scale)",
+          "Gain (dB)",
+          (t) => "1e" + (t - span),
+          (v) => String(Math.round(v * 10) / 10),
+        );
+        if (!fromSlider) {
+          const lo = Math.max(-2, Math.log10(1e-6 / fc)),
+            hi = Math.min(2, Math.log10(1e12 / fc));
+          if (lo < hi && position >= lo && position <= hi)
+            range("Sweep frequency · relative to cutoff", lo, hi, position);
+          else
+            $("#slider").innerHTML =
+              "<small>Enter a frequency within 0.01× to 100× cutoff to use the slider.</small>";
+        }
+        metric(
+          ["Gain", fmt(db) + " dB"],
+          ["Phase", fmt(phase) + "°"],
+          ["Time constant", eng(tau, "s")],
+        );
+        explain(
+          "f꜀ = 1 / (2πRC) = 1 / (2π × " + fmt(tau) + " s)",
+          "Take the output across the capacitor. At cutoff the voltage amplitude is 70.71% of the input (−3.01 dB). The amber dot shows your test frequency. Assumes an ideal source and no output load.",
+        );
+      } else if (active === 1) {
+        const { out, ideal, current } = divider(x, y, z, k);
+        $("#meter").textContent = eng(out, "V");
+        $("#plot").innerHTML =
+          '<svg viewBox="0 0 340 178" role="img" aria-label="R1 in series with the parallel pair R2 and load">' +
+          '<path stroke="#5ef1c4" stroke-width="2" fill="none" d="M112 9v15h-8v36h16V24h-8m0 36v43h-8v36h16v-36h-8m0 36v15h132v-15h-8v-36h16v36h-8m0-36V81H112m66 73v9m-14 0h28m-22 6h16m-11 6h6"/>' +
+          '<circle cx="112" cy="81" r="5" fill="#ffc577"/><text x="130" y="15">Vin</text><text x="72" y="47">R₁</text><text x="72" y="125">R₂</text><text x="260" y="125">Load</text><text x="135" y="73">Vout</text></svg>';
+        metric(
+          ["No load", eng(ideal, "V")],
+          [
+            "Voltage drop",
+            eng((ideal * ((y * z) / (y + z))) / (k + (y * z) / (y + z)), "V"),
+          ],
+          ["Supply current", eng(current, "A")],
+        );
+        explain(
+          "Rₚ = R₂ × Rₗ / (R₂ + Rₗ) = " +
+            eng(1 / (1 / z + 1 / k), "Ω") +
+            "<br>Vout = Vin × Rₚ / (R₁ + Rₚ)",
+          "The load is in parallel with the bottom resistor. Its extra current lowers the output. Increase the load resistance to approach the no-load value.",
+        );
+      } else {
+        const { id, region } = mos(x, y, z, k);
+        $("#meter").textContent = eng(id, "A");
+        const max = Math.min(1e6, Math.max(2, 2 * (x - z), y)),
+          peak = mos(x, max, z, k).id || 0.001;
+        const scale = peak < 0.001 ? 1e6 : 1000;
+        graph(
+          (t) => mos(x, t, z, k).id,
+          max,
+          0,
+          peak * 1.1,
+          y,
+          "VDS (V)",
+          scale === 1000 ? "ID (mA)" : "ID (µA)",
+          fmt,
+          (v) => Number((v * scale).toPrecision(3)).toString(),
+        );
+        if (!fromSlider)
+          range("Sweep VDS · 0 to " + fmt(max) + " V", 0, max, y);
+        metric(["Region", region], ["Overdrive", eng(x - z, "V")]);
+        explain(
+          ["ID = 0", "ID = k × (Vov × VDS − VDS² / 2)", "ID = k × Vov² / 2"][
+            ["Cutoff", "Triode", "Saturation"].indexOf(region)
+          ],
+          "Vov = VGS − VT. The device is off when Vov ≤ 0. Otherwise saturation begins at VDS ≥ Vov. Ideal long-channel model with k = µₙCox(W/L). Ignores leakage, body effect and channel-length modulation. Use a process model for chip design.",
+        );
+      }
+    }
+    function map() {
+      $("#meter").textContent = simplify(bits);
+      const terms = [];
+      for (let i = 0; i < 8; i++) {
+        const on = !!(bits & (1 << i)),
+          cell = $("#m" + i);
+        cell.textContent = +on;
+        cell.setAttribute("aria-pressed", on);
+        if (on) terms.push(i);
+      }
+      $("#plot").textContent = "Σm(" + terms.join(", ") + ")";
+      explain(
+        "F(A,B,C) = " + simplify(bits),
+        "Read A down the rows and BC across the columns in Gray code order. Group 1s in rectangles of 1, 2, 4 or 8 cells. Keep only variables that stay constant in each group. A prime (′) means NOT, adjacent letters mean AND, and + means OR. The solver minimizes terms first, then literals.",
+      );
+    }
+    function openLab(i) {
+      active = i;
+      const [name, title, intro, caption, fields] = labs[i];
+      $("h1").textContent = title;
+      $("#intro").textContent = intro;
+      $("#caption").textContent = caption;
+      $("#warning").textContent = $("#metrics").textContent = "";
+      document
+        .querySelectorAll("nav button")
+        .forEach((el, j) => el.setAttribute("aria-pressed", i === j));
+      $("#controls").innerHTML =
+        fields
+          .map(
+            ([label, v, units, initial = 0], j) =>
+              '<div class="field"><label for="i' +
+              j +
+              '">' +
+              label +
+              '</label><div class="row">' +
+              '<input type="number" step="any" inputmode="decimal" id="i' +
+              j +
+              '" value="' +
+              v +
+              '">' +
+              '<select aria-label="' +
+              label +
+              ' unit" id="u' +
+              j +
+              '" ' +
+              (units.length === 1 ? "disabled" : "") +
+              ">" +
+              units
+                .map(
+                  (u, h) =>
+                    "<option " +
+                    (h === initial ? "selected" : "") +
+                    ">" +
+                    u +
+                    "</option>",
+                )
+                .join("") +
+              "</select></div></div>",
+          )
+          .join("") + '<div class="field" id="slider"></div>';
+      if (i === 3) {
+        bits = 0x99;
+        $("#controls").innerHTML =
+          '<div class="row"><b>Truth table</b><button id="clear">Clear</button><button id="invert">Invert</button></div>' +
+          '<table aria-label="Karnaugh map"><tr><th>A / BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>' +
+          [0, 1]
+            .map(
+              (a) =>
+                "<tr><th>" +
+                a +
+                "</th>" +
+                [0, 1, 3, 2]
+                  .map((b) => {
+                    const m = 4 * a + b;
+                    return (
+                      '<td><button aria-label="Minterm ' +
+                      m +
+                      '" id="m' +
+                      m +
+                      '" data-bit="' +
+                      m +
+                      '"></button></td>'
+                    );
+                  })
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table>";
+      }
+      draw();
+    }
+    $("nav").innerHTML = labs
+      .map(([name]) => "<button>" + name + "</button>")
+      .join("");
+    document
+      .querySelectorAll("nav button")
+      .forEach((el, i) => (el.onclick = () => openLab(i)));
+    $("#reset").onclick = () => openLab(active);
+    $("#controls").onclick = ({ target }) => {
+      if (active !== 3) return;
+      if (target.id === "clear") bits = 0;
+      if (target.id === "invert") bits ^= 255;
+      if (target.dataset.bit !== undefined)
+        bits ^= 1 << Number(target.dataset.bit);
+      map();
+    };
+    $("#controls").oninput = ({ target }) => {
+      if (target.id !== "s") return draw();
+      if (active === 0) {
+        const si = (i) =>
+          $("#i" + i).valueAsNumber * (scales[$("#u" + i).value[0]] || 1);
+        const f = Math.max(
+          1e-6,
+          Math.min(
+            1e12,
+            lowpass(si(0), si(1), 0).fc * 10 ** target.valueAsNumber,
+          ),
+        );
+        const unit = f >= 1e6 ? 2 : f >= 1e3 ? 1 : 0;
+        $("#u2").selectedIndex = unit;
+        $("#i2").value = Number((f / 1000 ** unit).toPrecision(7));
+      } else
+        $("#i1").value =
+          target.valueAsNumber < 1e-6
+            ? 0
+            : Number(target.valueAsNumber.toPrecision(7));
+      draw(true);
+    };
+    openLab(0);
+  </script>
+</html>
