@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.0
+
+Added feed-forward signal blocks, scope and FFT inspection, and a linear DC netlist solver.
+
 ## 0.4.0
 
 - Added a numerical lab with real matrices, equation solving, vector operations and one-sided FFT amplitudes.

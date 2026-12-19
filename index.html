@@ -368,7 +368,7 @@
       margin: 14px 0 20px;
     }
 
-    nav button:last-child {
+    nav button:nth-child(14) {
       grid-row: 1;
       grid-column: 1;
       border-color: var(--mint);
@@ -425,13 +425,13 @@
       color: var(--amber);
       overflow-wrap: anywhere;
     }
-    #results output {
+    :is(#waves, #results) output {
       display: block;
       font: 14px monospace;
       color: var(--amber);
       margin: 6px 0;
     }
-    #results svg {
+    :is(#waves, #results) svg {
       width: 100%;
       display: block;
       fill: #c0d5e6;
@@ -467,6 +467,50 @@
     #lab #undo {
       font-size: 13px;
     }
+    #blocks5 select {
+      width: 100%;
+      margin: 5px 0;
+    }
+    #model5 {
+      flex: 1;
+    }
+    .node {
+      padding: 10px 14px;
+      border: 1px solid #395b78;
+      border-left: 4px solid var(--mint);
+      border-radius: 10px;
+      background: #09182d;
+      margin: 12px 0;
+    }
+    .node label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+    .node select,
+    .node input {
+      flex: 1;
+      max-width: 65%;
+    }
+    #net5,
+    #readings {
+      font: 16px/1.65 monospace;
+      color: #d0fbea;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #net5 {
+      width: 100%;
+      height: 210px;
+      background: #09182d;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    #blocks5 button:disabled {
+      opacity: 0.45;
+    }
   </style>
   <main>
     <header>
@@ -481,7 +525,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.4</small>
+      ><small>Pocket lab · v0.5</small>
     </header>
     <div id="finder">
       <input
@@ -593,6 +637,85 @@
         <aside>
           <small id="state" role="status"></small>
           <div id="results"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="blocks5" hidden>
+      <h1>Signal blocks</h1>
+      <p>
+        Choose a source, then connect blocks using the input menus. Select any
+        block to view its output.
+      </p>
+      <div class="labgrid">
+        <article>
+          <div class="row">
+            <select id="model5" aria-label="Example">
+              <option value="filter">Filter two tones</option>
+              <option>AM transmitter</option></select
+            ><button id="load5">Load</button>
+          </div>
+          <div class="row">
+            <label>Rate (Hz)<input id="fs5" type="number" /></label
+            ><label>Samples<input id="n5" type="number" /></label>
+          </div>
+          <div id="chain"></div>
+          <div class="row">
+            <button id="add5">+ Block</button
+            ><button id="remove5">Remove last</button>
+          </div>
+        </article>
+        <aside>
+          <label>Scope · time in seconds<select id="probe5"></select></label>
+          <label
+            ><input type="checkbox" id="fft5" checked style="width: auto" />
+            Show spectrum</label
+          >
+          <div id="waves"></div>
+          <small
+            >Compare B3 and B4 in the filter example. Watch the 180 Hz tone
+            shrink. The filter uses a one-pole recurrence starting at zero.
+            Delay shifts by one sample. Use a power of two for FFT.</small
+          >
+        </aside>
+      </div>
+    </section>
+    <section id="circuit5" hidden>
+      <h1>DC circuit solver</h1>
+      <p>
+        Enter a SPICE-style netlist. Voltages, branch currents and power update
+        as you edit.
+      </p>
+      <div class="labgrid">
+        <article>
+          <label for="net5">Component · from · to · value</label>
+          <textarea
+            id="net5"
+            maxlength="4000"
+            spellcheck="false"
+            autocapitalize="off"
+          >
+V1 in 0 5
+R1 in out 1k
+R2 out 0 2k
+R3 out 0 2k</textarea
+          ><button id="dc5">Solve circuit</button>
+          <p>
+            Node 0 is ground. R is resistance in Ω, V sets the voltage
+            difference in volts and I drives current from the first node to the
+            second in amps. Use k, meg, m, u or n. M means milli. Start comment
+            lines with *.
+          </p>
+          <small
+            >Try removing R3. The output rises from 2.5 V to 3.333 V.</small
+          >
+        </article>
+        <aside>
+          <em>DC operating point</em>
+          <pre id="readings" aria-live="polite"></pre>
+          <small
+            >Negative power means the branch delivers energy. Linear DC only. No
+            reactive components, transient analysis or transistor models.</small
+          >
         </aside>
       </div>
     </section>
@@ -1106,6 +1229,128 @@
       } catch (err) {
         throw Error("Line " + line + " · " + err.message);
       }
+    }
+    // Modified nodal analysis for linear DC networks.
+    function dcSolve(source) {
+      const parts = [],
+        nodes = new Set(),
+        names = new Set();
+      for (const raw of source.trim().split("\n")) {
+        const line = raw.trim();
+        if (!line || line.startsWith("*")) continue;
+        const [id, a, b, value, ...extra] = line.toUpperCase().split(/\s+/);
+        const match = value?.match(
+          /^([+-]?(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?)(MEG|K|M|U|N)?$/,
+        );
+        if (
+          !match ||
+          extra.length ||
+          !/^([RVI])\w*$/.test(id) ||
+          !/^\w+$/.test(a) ||
+          !/^\w+$/.test(b) ||
+          a === b ||
+          names.has(id)
+        )
+          throw Error(
+            "Check component name, two distinct nodes and value on " + line,
+          );
+        const v =
+          Number(match[1]) *
+          ({ MEG: 1e6, K: 1000, M: 0.001, U: 1e-6, N: 1e-9 }[match[2]] || 1);
+        if (!Number.isFinite(v) || (id[0] === "R" && v <= 0))
+          throw Error("Use finite values and positive resistance.");
+        names.add(id);
+        nodes.add(a);
+        nodes.add(b);
+        parts.push({ id, a, b, v });
+      }
+      if (!nodes.delete("0")) throw Error("Include node 0 as ground.");
+      const labels = [...nodes],
+        size = nodes.size + parts.filter((p) => p.id[0] === "V").length;
+      if (size > 32)
+        throw Error("Limit nodes plus voltage sources to 32 unknowns.");
+      const A = Array.from({ length: size }, () => Array(size).fill(0)),
+        B = A.map(() => [0]);
+      let next = nodes.size;
+      for (const p of parts) {
+        const i = labels.indexOf(p.a),
+          j = labels.indexOf(p.b);
+        if (p.id[0] === "V") p.k = next++;
+        for (const [x, y, s] of [
+          [i, j, 1],
+          [j, i, -1],
+        ]) {
+          if (x < 0) continue;
+          if (p.id[0] === "R") {
+            A[x][x] += 1 / p.v;
+            if (y >= 0) A[x][y] -= 1 / p.v;
+          } else if (p.id[0] === "I") B[x][0] -= s * p.v;
+          else {
+            A[x][p.k] = A[p.k][x] = s;
+            B[p.k][0] = p.v;
+          }
+        }
+      }
+      const result = solveSystem(A, B).flat();
+      const volts = new Map([
+        ["0", 0],
+        ...labels.map((name, i) => [name, result[i]]),
+      ]);
+      for (const p of parts) {
+        p.drop = volts.get(p.a) - volts.get(p.b);
+        p.current =
+          p.id[0] === "R" ? p.drop / p.v : p.id[0] === "I" ? p.v : result[p.k];
+        p.watts = p.drop * p.current;
+        if (![p.drop, p.current, p.watts].every(Number.isFinite))
+          throw Error("Numerical overflow.");
+      }
+      return { volts, parts };
+    }
+    function simulateBlocks(blocks, fs, n) {
+      if (!Number.isInteger(n) || n < 2 || n > 4096 || !(fs > 0 && fs <= 1e9))
+        throw Error(
+          "Use 2–4096 samples and a positive sample rate up to 1 GHz.",
+        );
+      const x = Array.from({ length: n }, (_, i) => i / fs),
+        signals = [];
+      for (const { type, v, a, b } of blocks) {
+        const u = signals[a],
+          w = signals[b];
+        if (!Number.isFinite(v)) throw Error("Enter every block value.");
+        if (
+          ["Sine", "Square", "Low-pass"].includes(type) &&
+          !(v > 0 && v < fs / 2)
+        )
+          throw Error(
+            "Frequency and cutoff must be positive and below half the sample rate.",
+          );
+        let state = 0;
+        const y = x.map((t, i) => {
+          switch (type) {
+            case "Sine":
+              return Math.sin(2 * Math.PI * t * v);
+            case "Square":
+              return (t * v) % 1 < 0.5 ? 1 : -1;
+            case "Constant":
+              return v;
+            case "Gain":
+              return v * u[i];
+            case "Add":
+              return u[i] + w[i];
+            case "Multiply":
+              return u[i] * w[i];
+            case "Low-pass":
+              return (state +=
+                (1 - Math.exp((-2 * Math.PI * v) / fs)) * (u[i] - state));
+            case "Delay":
+              return i ? u[i - 1] : 0;
+          }
+        });
+        if (!y.every(Number.isFinite))
+          throw Error("Invalid connection or overflow.");
+        signals.push(y);
+      }
+      return { x, signals };
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -1971,6 +2216,180 @@ plot(f,gain)`,
     }
 
     labs.push(["Lab", "Numerical lab", "", "", []]);
+    labs.push(
+      ["Blocks", "Block simulator", "", "", []],
+      ["DC net", "Circuit solver", "", "", []],
+    );
+    const types = [
+      "Sine",
+      "Square",
+      "Constant",
+      "Gain",
+      "Add",
+      "Multiply",
+      "Low-pass",
+      "Delay",
+    ];
+    const block = (type, v = 1, a = 0, b = 0) => ({ type, v, a, b });
+    let chain = [];
+    function choices(items, selected) {
+      return items
+        .map(
+          (item, k) =>
+            '<option value="' +
+            k +
+            '" ' +
+            (k === selected ? "selected" : "") +
+            ">" +
+            item +
+            "</option>",
+        )
+        .join("");
+    }
+    function drawChain() {
+      $("#chain").innerHTML = chain
+        .map(({ type, v, a, b }, i) => {
+          const refs = chain
+            .slice(0, i)
+            .map((p, j) => "B" + (j + 1) + " · " + p.type);
+          const port = (key, index) =>
+            "<label>Input " +
+            key.toUpperCase() +
+            '<select data-key="' +
+            key +
+            '">' +
+            choices(refs, index) +
+            "</select></label>";
+          const label = ["Sine", "Square"].includes(type)
+            ? "Frequency (Hz)"
+            : type === "Low-pass"
+              ? "Cutoff (Hz)"
+              : type === "Gain"
+                ? "Gain"
+                : type === "Constant"
+                  ? "Level"
+                  : "";
+          return (
+            '<div class="node" data-i="' +
+            i +
+            '"><div class="row"><em>B' +
+            (i + 1) +
+            '</em><select aria-label="Block ' +
+            (i + 1) +
+            '" data-key="type">' +
+            choices(i ? types : types.slice(0, 3), types.indexOf(type)) +
+            "</select></div>" +
+            (types.indexOf(type) > 2 ? port("a", a) : "") +
+            (["Add", "Multiply"].includes(type) ? port("b", b) : "") +
+            (label
+              ? "<label>" +
+                label +
+                '<input type="number" step="any" data-key="v" value="' +
+                v +
+                '"></label>'
+              : "") +
+            "</div>"
+          );
+        })
+        .join("");
+      $("#probe5").innerHTML = choices(
+        chain.map((p, i) => "B" + (i + 1) + " · " + p.type),
+        chain.length - 1,
+      );
+      $("#remove5").disabled = chain.length === 1;
+      $("#add5").disabled = chain.length >= 12;
+      showSignal();
+    }
+    function showSignal() {
+      const box = $("#waves");
+      box.replaceChildren();
+      try {
+        const fs = $("#fs5").valueAsNumber,
+          n = $("#n5").valueAsNumber;
+        const { x, signals } = simulateBlocks(chain, fs, n);
+        const y = signals[Number($("#probe5").value)];
+        box.append(labFigure({ x, y }, 1));
+        if ($("#fft5").checked)
+          box.append(labFigure({ ...fftAmplitude(y, fs), fft: true }, 2));
+      } catch (err) {
+        const msg = document.createElement("p");
+        msg.textContent = err.message;
+        box.append(msg);
+      }
+    }
+    $("#chain").oninput = (e) => {
+      const el = e.target,
+        k = el.dataset.key,
+        p = chain[el.closest(".node").dataset.i];
+      if (k === "type") {
+        p.type = types[el.value];
+        p.v = ["Sine", "Square", "Low-pass"].includes(p.type) ? 20 : 1;
+        drawChain();
+      } else {
+        p[k] = k === "v" ? el.valueAsNumber : Number(el.value);
+        showSignal();
+      }
+    };
+    $("#add5").onclick = () => {
+      chain.push(block("Gain", 1, chain.length - 1));
+      drawChain();
+    };
+    $("#remove5").onclick = () => {
+      chain.pop();
+      drawChain();
+    };
+    for (const id of ["fs5", "n5", "probe5", "fft5"])
+      $("#" + id).oninput = showSignal;
+    function example5() {
+      chain =
+        $("#model5").value === "filter"
+          ? [
+              block("Sine", 10),
+              block("Sine", 180),
+              block("Add", 1, 0, 1),
+              block("Low-pass", 30, 2),
+            ]
+          : [
+              block("Sine", 20),
+              block("Gain", 0.6),
+              block("Constant"),
+              block("Add", 1, 1, 2),
+              block("Sine", 200),
+              block("Multiply", 1, 3, 4),
+            ];
+      $("#fs5").value = $("#n5").value = 1024;
+      drawChain();
+    }
+    $("#load5").onclick = example5;
+    function solveDC() {
+      const box = $("#readings");
+      try {
+        const { volts, parts } = dcSolve($("#net5").value);
+        box.textContent =
+          [...volts]
+            .map(([node, v]) => "V(" + node + ") = " + eng(v, "V"))
+            .join("\n") +
+          "\n\n" +
+          parts
+            .map(
+              (p) =>
+                p.id +
+                "   " +
+                p.a +
+                " → " +
+                p.b +
+                "\n" +
+                eng(p.current, "A") +
+                "   ·   " +
+                eng(p.watts, "W"),
+            )
+            .join("\n\n");
+      } catch (err) {
+        box.textContent = err.message;
+      }
+    }
+    $("#net5").oninput = solveDC;
+    $("#dc5").onclick = solveDC;
     const ids = [
       "rc",
       "divider",
@@ -1986,6 +2405,8 @@ plot(f,gain)`,
       "rlc",
       "power",
       "lab",
+      "blocks",
+      "circuit",
     ];
     const searchTerms = [
       "cutoff frequency low pass",
@@ -2002,10 +2423,12 @@ plot(f,gain)`,
       "inductor capacitor filter bandwidth quality factor",
       "current voltage watts resistance ohm",
       "matlab numerical lab script code fft signal plot graph matrices matrix equations",
+      "signal block simulation scope filter",
+      "spice dc circuit solver nodal resistor",
     ];
     const memory = new Map();
     function remember() {
-      if (active === 13) return;
+      if (active >= 13) return;
       if (!$("#controls").childElementCount) return;
       const values = {};
       for (const el of document.querySelectorAll(
@@ -2285,13 +2708,17 @@ plot(f,gain)`,
 
       document.querySelector("article #slider")?.remove();
       active = i;
-      $("#classic").hidden = i === 13;
+      $("#classic").hidden = i >= 13;
+      $("#blocks5").hidden = i !== 14;
+      $("#circuit5").hidden = i !== 15;
       $("#lab").hidden = i !== 13;
-      if (i === 13) {
+      if (i >= 13) {
         document
           .querySelectorAll("nav button")
           .forEach((el, j) => el.setAttribute("aria-pressed", j === i));
-        startLab();
+        if (i === 13) startLab();
+        if (i === 14 && !chain.length) example5();
+        if (i === 15) solveDC();
         return;
       }
       const [name, title, intro, caption, fields] = labs[i];

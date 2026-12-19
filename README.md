@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.4 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.5 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -63,3 +63,9 @@ Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the an
 [Report a calculation or display problem](https://github.com/p-vinay22/ChakraECE/issues) with the tool, input values and units, expected result, actual result and browser. For a new calculation, include its assumptions and a test case with an independently calculated answer.
 
 [MIT license](LICENSE)
+
+## Simulation workspaces
+
+[Signal blocks](https://p-vinay22.github.io/ChakraECE/#blocks) supports up to 12 feed-forward blocks. Choose inputs from earlier blocks. Select an output to inspect its waveform and spectrum or download sample pairs. Models remain in memory until reload. Feedback loops and continuous-time solvers are unsupported.
+
+[DC circuits](https://p-vinay22.github.io/ChakraECE/#circuit) solves linear resistor networks by modified nodal analysis, with independent voltage and current sources. Ground is node 0. The solver handles up to 32 unknowns. It accepts a limited SPICE-style syntax and does not run a full SPICE engine.

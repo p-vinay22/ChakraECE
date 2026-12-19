@@ -172,3 +172,31 @@ for (const invalid of [
 ])
   assert.throws(() => runLab(invalid), /Line 1/);
 console.log("Numerical workspace tests passed");
+const { dcSolve, simulateBlocks } = require("node:vm").runInNewContext(
+  src + ";({dcSolve,simulateBlocks})",
+);
+const sampleNet = "V1 in 0 5\nR1 in out 1k\nR2 out 0 2k";
+close(dcSolve(sampleNet).volts.get("OUT"), 10 / 3);
+const network = dcSolve(sampleNet + "\nR3 out 0 2k");
+close(network.volts.get("OUT"), 2.5);
+close(
+  network.parts.reduce((s, p) => s + p.watts, 0),
+  0,
+);
+close(dcSolve("I1 0 a 2m\nR1 a 0 1k").volts.get("A"), 2);
+assert.throws(() => dcSolve("V1 a 0 5\nV2 a 0 6"));
+assert.throws(() => dcSolve("R1 a b 1"));
+const waves = simulateBlocks(
+  [
+    { type: "Sine", v: 1 },
+    { type: "Gain", a: 0, v: 2 },
+    { type: "Delay", a: 1, v: 1 },
+    { type: "Low-pass", a: 0, v: 1 },
+  ],
+  8,
+  8,
+).signals;
+close(waves[1][2], 2);
+close(waves[2][3], 2);
+close(waves[3][1], Math.SQRT1_2 * (1 - Math.exp(-Math.PI / 4)));
+console.log("DC and block tests passed");
