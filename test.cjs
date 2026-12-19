@@ -49,3 +49,54 @@ for (let bits = 0; bits < 256; bits++) {
   }
 }
 console.log("Analog checks and all 2,048 Boolean evaluations passed.");
+const { timer, amplifier, gate, resistance, asInteger, inverter } =
+  require("node:vm").runInNewContext(
+    src + ";({timer,amplifier,gate,resistance,asInteger,inverter})",
+  );
+close(timer(1000, 10000, 1e-7).duty, 11 / 21);
+close(timer(1000, 10000, 1e-7).f, 1 / (0.0021 * Math.log(2)));
+close(amplifier(true, 0.2, 10000, 100000).out, -2);
+close(amplifier(false, 0.2, 10000, 100000).out, 2.2);
+close(resistance(4, 7, 2), 4700);
+close(resistance(1, 5, -2), 0.15);
+assert.equal(asInteger("fF", 16), 255n);
+assert.equal(asInteger("123", 2), null);
+assert.equal(asInteger("F".repeat(64), 16), 2n ** 256n - 1n);
+for (const [name, table] of Object.entries({
+  AND: "0001",
+  OR: "0111",
+  XOR: "0110",
+  NOT: "1100",
+  NAND: "1110",
+  NOR: "1000",
+  XNOR: "1001",
+}))
+  for (let i = 0; i < 4; i++)
+    assert.equal(gate(name, i >> 1, i % 2), Number(table[i]));
+let prev = 1.8;
+for (let i = 0; i <= 180; i++) {
+  const v = i / 100,
+    y = inverter(v, 1.8, 0.4);
+  assert.ok(y <= prev && y >= 0);
+  close(y + inverter(1.8 - v, 1.8, 0.4), 1.8);
+  prev = y;
+}
+assert.equal(simplify(0x0505, 4), "B′D′");
+const literals = { A: 0xff00, B: 0xf0f0, C: 0xcccc, D: 0xaaaa };
+for (let bits = 0; bits <= 65535; bits++) {
+  const expression = simplify(bits, 4);
+  let output = 0;
+  for (const term of expression.split(" + ")) {
+    if (term === "0") continue;
+    let mask = 65535;
+    for (const literal of term.match(/[ABCD]′?/g) || []) {
+      const truth = literals[literal[0]];
+      mask &= literal.length === 1 ? truth : ~truth;
+    }
+    output |= mask;
+  }
+  assert.equal(output, bits, expression);
+}
+console.log(
+  "Additional calculators and all 65,536 four-variable functions passed.",
+);

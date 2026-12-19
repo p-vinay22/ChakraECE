@@ -2,7 +2,12 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ChakraECE · Pocket lab</title>
+  <link rel="manifest" href="./manifest.webmanifest" /><link
+    rel="icon"
+    href="./icon192.png"
+  /><meta name="theme-color" content="#080f1e" /><title>
+    ChakraECE · Pocket lab
+  </title>
   <style>
     * {
       box-sizing: border-box;
@@ -249,6 +254,72 @@
         font-size: 15px;
       }
     }
+
+    nav {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+    nav button {
+      padding: 10px 3px;
+    }
+    @media (max-width: 760px) {
+      nav {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (max-width: 345px) {
+      nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .lit {
+      background: #214959;
+      color: var(--mint);
+    }
+    #plot,
+    code {
+      overflow-wrap: anywhere;
+    }
+    #plot p {
+      margin: 12px 0;
+    }
+    #plot code {
+      font-size: 17px;
+    }
+    #controls td button {
+      padding: 9px 0;
+    }
+    #controls b {
+      font-size: 14px;
+    }
+    #controls .row {
+      flex-wrap: wrap;
+    }
+    #controls .row input {
+      flex: 1;
+    }
+    #controls .row button {
+      flex: 1;
+    }
+    #controls select {
+      color: #deebff;
+    }
+    #offline {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--mint);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .grouped {
+      outline: 3px solid var(--amber);
+      outline-offset: -4px;
+    }
+    #groups button {
+      margin: 4px 4px 4px 0;
+      padding: 8px;
+    }
   </style>
   <main>
     <header>
@@ -263,7 +334,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.1</small>
+      ><small>Pocket lab · v0.2</small>
     </header>
     <nav aria-label="Experiment"></nav>
     <div class="row">
@@ -285,6 +356,7 @@
       <summary>How it works</summary>
       <div id="work"></div>
     </details>
+    <small id="offline"></small>
     <footer>
       ChakraECE · MIT<a href="https://github.com/p-vinay22/ChakraECE/issues"
         >Report an issue ↗</a
@@ -320,20 +392,35 @@
       return { id: (k * v * v) / 2, region: "Saturation" };
     }
     // Enumerate every cube, then find a cover with fewest terms, breaking ties by literal count.
-    function simplify(bits) {
+    function simplify(bits, width = 3) {
+      const count = 1 << width;
       if (!bits) return "0";
       const best = new Map([[0, { terms: [], cost: 0 }]]);
-      for (let mask = 0; mask < 8; mask++) {
-        for (let val = 0; val < 8; val++) {
+      for (let mask = 0; mask < count; mask++) {
+        for (let val = 0; val < count; val++) {
           if ((mask & val) !== val) continue;
           let cells = 0,
             term = "",
             cost = 0;
-          for (let i = 0; i < 8; i++) if ((i & mask) === val) cells |= 1 << i;
+          for (let i = 0; i < count; i++)
+            if ((i & mask) === val) cells |= 1 << i;
           if (cells & ~bits) continue;
-          for (let b = 2; b >= 0; b--)
+          // Skip cubes contained in a larger valid cube.
+          let prime = true;
+          for (let bit = 1; bit < count; bit *= 2) {
+            if (!(mask & bit)) continue;
+            let neighbor = 0;
+            for (let j = 0; j < count; j++)
+              if ((j & mask) === (val ^ bit)) neighbor |= 1 << j;
+            if (!(neighbor & ~bits)) {
+              prime = false;
+              break;
+            }
+          }
+          if (!prime) continue;
+          for (let b = width - 1; b >= 0; b--)
             if (mask & (1 << b)) {
-              term += "ABC"[2 - b] + (val & (1 << b) ? "" : "′");
+              term += "ABCD"[width - 1 - b] + (val & (1 << b) ? "" : "′");
               cost++;
             }
           for (const [covered, prev] of [...best]) {
@@ -351,6 +438,50 @@
         }
       }
       return best.get(bits).terms.join(" + ");
+    }
+    function timer(a, b, c) {
+      const high = Math.LN2 * (a + b) * c,
+        low = Math.LN2 * b * c;
+      return { high, low, f: 1 / (high + low), duty: high / (high + low) };
+    }
+    function amplifier(inv, v, r, f) {
+      const gain = inv ? -f / r : 1 + f / r;
+      return { gain, out: gain * v };
+    }
+    // Square-law, equal n and p strengths and equal threshold magnitudes.
+    function inverter(v, dd, t) {
+      if (v <= t) return dd;
+      if (v >= dd - t) return 0;
+      if (v === dd / 2) return dd / 2;
+      const a = Math.min(v, dd - v),
+        u = dd - a - t;
+      const drop = u - Math.sqrt(Math.max(0, u * u - (a - t) ** 2));
+      return v < dd / 2 ? dd - drop : drop;
+    }
+    function asInteger(s, base) {
+      const digits = s.trim().toUpperCase();
+      if (!digits || digits.length > 64) return null;
+      let value = 0n;
+      for (const digit of digits) {
+        const d = "0123456789ABCDEF".indexOf(digit);
+        if (d < 0 || d >= base) return null;
+        value = value * BigInt(base) + BigInt(d);
+      }
+      return value;
+    }
+    function gate(name, a, b) {
+      return {
+        AND: a & b,
+        OR: a | b,
+        XOR: a ^ b,
+        NOT: 1 - a,
+        NAND: 1 - (a & b),
+        NOR: 1 - (a | b),
+        XNOR: 1 - (a ^ b),
+      }[name];
+    }
+    function resistance(a, b, m) {
+      return (10 * a + b) * 10 ** m;
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -413,6 +544,383 @@
         [],
       ],
     ];
+    const cap = ["pF", "nF", "µF"];
+    labs.push(
+      [
+        "K-map 4",
+        "4-variable Karnaugh map",
+        "Tap any cell. Both rows and columns wrap at the edges.",
+        "Minimum sum of products",
+        [],
+      ],
+      [
+        "Gates",
+        "Logic gate simulator",
+        "Toggle the inputs and follow the highlighted truth table row.",
+        "Output Y",
+        [],
+      ],
+      [
+        "Resistor",
+        "Resistor colour code",
+        "Read four bands from the end opposite the tolerance band.",
+        "Nominal resistance",
+        [],
+      ],
+      [
+        "555 timer",
+        "555 astable oscillator",
+        "Change the resistors or capacitor to adjust the pulse train.",
+        "Oscillation frequency",
+        [
+          ["Resistor A", 1, ohm, 1],
+          ["Resistor B", 10, ohm, 1],
+          ["Timing capacitor", 100, cap, 1],
+        ],
+      ],
+      [
+        "Op-amp",
+        "Ideal op-amp",
+        "Compare inverting and non-inverting feedback.",
+        "Output voltage",
+        [
+          ["Input voltage", 0.2, volt],
+          ["Input or ground resistor", 10, ohm, 1],
+          ["Feedback resistor", 100, ohm, 1],
+        ],
+      ],
+      [
+        "CMOS",
+        "CMOS inverter",
+        "Sweep the input of a matched long-channel inverter.",
+        "Output voltage",
+        [
+          ["Input voltage", 0.75, volt],
+          ["Supply VDD", 1.8, volt],
+          ["Threshold magnitude", 0.4, volt],
+        ],
+      ],
+      [
+        "Bases",
+        "Number converter",
+        "Enter an unsigned integer of up to 64 digits without a prefix.",
+        "Decimal value",
+        [],
+      ],
+    );
+    labs[3][0] = "K-map 3";
+    const colours = [
+      "Black",
+      "Brown",
+      "Red",
+      "Orange",
+      "Yellow",
+      "Green",
+      "Blue",
+      "Violet",
+      "Grey",
+      "White",
+      "Gold",
+      "Silver",
+    ];
+    const ink = [
+      "#101010",
+      "#803e22",
+      "#f33",
+      "#ff8d17",
+      "#ffe045",
+      "#19a453",
+      "#238bff",
+      "#963cd2",
+      "#777",
+      "#fff",
+      "#d6ac42",
+      "#c8d3df",
+    ];
+    function select(id, label, options, initial) {
+      return (
+        '<div class="field"><label for="' +
+        id +
+        '">' +
+        label +
+        '</label><select style="width:100%" id="' +
+        id +
+        '">' +
+        options
+          .map(
+            ([key, title]) =>
+              '<option value="' +
+              key +
+              '" ' +
+              (key === initial ? "selected" : "") +
+              ">" +
+              title +
+              "</option>",
+          )
+          .join("") +
+        "</select></div>"
+      );
+    }
+    const val = (id) => Number($("#" + id).value);
+    function art(label, body) {
+      $("#plot").innerHTML =
+        '<svg viewBox="0 0 330 134" role="img" aria-label="' +
+        label +
+        '">' +
+        body +
+        "</svg>";
+    }
+    function fail(message) {
+      for (const id of ["meter", "plot", "metrics", "work"])
+        $("#" + id).textContent = "";
+      $("#warning").textContent = message;
+    }
+    function digital() {
+      $("#warning").textContent = "";
+      if (active === 5) {
+        const name = $("#gate").value,
+          a = val("A"),
+          b = val("B"),
+          single = name === "NOT";
+        $("#B").hidden = single;
+        const y = gate(name, a, b);
+        $("#meter").textContent = y ? "1 · HIGH" : "0 · LOW";
+        for (const id of ["A", "B"]) {
+          const e = $("#" + id);
+          e.textContent = id + " = " + e.value;
+          e.setAttribute("aria-pressed", e.value === "1");
+        }
+        const wire = (on, d) =>
+          '<path stroke-width="3" stroke="' +
+          (on ? "#5ef1c4" : "#647891") +
+          '" d="' +
+          d +
+          '"/>';
+        art(
+          name + " gate",
+          wire(a, "M30 46H110") +
+            (single
+              ? ""
+              : wire(b, "M30 88H110") + '<text x="13" y="92">B</text>') +
+            '<text x="13" y="50">A</text><rect x="110" y="20" width="100" height="94" rx="12" stroke="#aabbd4" fill="#12203a"/><text x="160" y="71" text-anchor="middle">' +
+            name +
+            "</text>" +
+            wire(y, "M210 67H292") +
+            '<circle cx="292" cy="67" r="9" fill="' +
+            (y ? "#5ef1c4" : "#657691") +
+            '"/><text x="310" y="71">Y</text>',
+        );
+        $("#plot").innerHTML +=
+          "<table><tr><th>A</th>" +
+          (single ? "" : "<th>B</th>") +
+          "<th>Y</th></tr>" +
+          [0, 1]
+            .flatMap((x) =>
+              (single ? [0] : [0, 1]).map(
+                (z) =>
+                  '<tr class="' +
+                  (a === x && (single || b === z) ? "lit" : "") +
+                  '"><td>' +
+                  x +
+                  "</td>" +
+                  (single ? "" : "<td>" + z + "</td>") +
+                  "<td>" +
+                  gate(name, x, z) +
+                  "</td></tr>",
+              ),
+            )
+            .join("") +
+          "</table>";
+        explain(
+          name + " → " + y,
+          {
+            AND: "Both inputs must be high.",
+            OR: "At least one input must be high.",
+            NOT: "The output reverses A.",
+            NAND: "Invert the AND result.",
+            NOR: "Invert the OR result.",
+            XOR: "The inputs must differ.",
+            XNOR: "The inputs must match.",
+          }[name],
+        );
+      } else if (active === 6) {
+        const a = val("first"),
+          b = val("second"),
+          m = val("mult"),
+          t = val("tol"),
+          r = resistance(a, b, m);
+        const tolerance = {
+          1: 1,
+          2: 2,
+          5: 0.5,
+          6: 0.25,
+          7: 0.1,
+          8: 0.05,
+          10: 5,
+          11: 10,
+        }[t];
+        $("#meter").textContent = eng(r, "Ω") + " ±" + tolerance + "%";
+        art(
+          "Four resistor bands",
+          '<path stroke="#aabbd4" stroke-width="7" d="M0 67H330"/><rect x="45" y="30" width="240" height="74" rx="24" fill="#ecd3ad"/>' +
+            [a, b, m < 0 ? 9 - m : m, t]
+              .map(
+                (c, i) =>
+                  '<rect x="' +
+                  [77, 111, 145, 238][i] +
+                  '" y="30" width="16" height="74" fill="' +
+                  ink[c] +
+                  '"/>',
+              )
+              .join(""),
+        );
+        metric(
+          ["Minimum", eng(r * (1 - tolerance / 100), "Ω")],
+          ["Maximum", eng(r * (1 + tolerance / 100), "Ω")],
+        );
+        explain(
+          a + "" + b + " × 10<sup>" + m + "</sup> Ω = " + eng(r, "Ω"),
+          "Join the first two digits. Multiply by the third band’s factor. The last band gives the allowed deviation of ±" +
+            eng((r * tolerance) / 100, "Ω") +
+            ".",
+        );
+      } else {
+        const base = val("base"),
+          s = $("#digits").value,
+          n = asInteger(s, base);
+        if (n === null)
+          return fail(
+            "Use digits valid in base " + base + " (up to 64 digits).",
+          );
+        $("#meter").textContent = n.toString();
+        $("#plot").innerHTML = [2, 8, 16]
+          .map(
+            (b, i) =>
+              "<p>" +
+              ["Binary", "Octal", "Hexadecimal"][i] +
+              "<br><code>" +
+              n.toString(b).toUpperCase() +
+              "</code></p>",
+          )
+          .join("");
+        explain(
+          [...s.trim()]
+            .map(
+              (d, i) =>
+                parseInt(d, base) +
+                " × " +
+                base +
+                "<sup>" +
+                (s.trim().length - i - 1) +
+                "</sup>",
+            )
+            .join(" + "),
+          "Multiply each digit by its place value, then add. The rightmost position starts at power zero.",
+        );
+      }
+    }
+    function extra(x, y, z, fromSlider) {
+      if (active === 7) {
+        const { high, low, f, duty } = timer(x, y, z);
+        $("#meter").textContent = eng(f, "Hz");
+        metric(
+          ["High", eng(high, "s")],
+          ["Low", eng(low, "s")],
+          ["Duty", fmt(duty * 100) + "%"],
+        );
+        art(
+          "Two periods of the 555 waveform",
+          '<text x="4" y="15">HIGH</text><text x="4" y="126">LOW</text><path stroke="#5ef1c4" fill="none" stroke-width="3" d="M5 105' +
+            ("v-75h" + 160 * duty + "v75h" + 160 * (1 - duty)).repeat(2) +
+            '"/>',
+        );
+        explain(
+          "tH = ln(2)(A + B)C = " +
+            eng(high, "s") +
+            "<br>tL = ln(2)BC = " +
+            eng(low, "s") +
+            "<br>f = 1 / " +
+            eng(high + low, "s"),
+          "The capacitor charges through both resistors and discharges through B. Duty = tH / (tH + tL). Assumes ideal thresholds at ⅓ and ⅔ of the supply.",
+        );
+      } else if (active === 8) {
+        const inv = val("mode") === 1,
+          { out, gain } = amplifier(inv, x, y, z);
+        $("#meter").textContent = eng(out, "V");
+        metric(
+          ["Voltage gain", fmt(gain) + " V/V"],
+          ["Polarity", inv ? "Inverted" : "Preserved"],
+        );
+        const peak = Math.max(1, Math.abs(out), Math.abs(x));
+        graph(
+          (t) => (t - 1) * out,
+          2,
+          -peak,
+          peak,
+          2,
+          "Input (V)",
+          "Output (V)",
+          (t) => fmt((t - 1) * x),
+          fmt,
+        );
+        if (x === 0)
+          $("#plot").textContent = "Zero input gives zero ideal output.";
+        explain(
+          "G = " +
+            (inv ? "−" : "1 + ") +
+            eng(z, "Ω") +
+            " / " +
+            eng(y, "Ω") +
+            " = " +
+            fmt(gain) +
+            "<br>Vout = " +
+            fmt(gain) +
+            " × " +
+            fmt(x) +
+            " V",
+          "Ideal negative feedback with no supply clipping. Real output swing depends on the power rails.",
+        );
+      } else {
+        if (x > y || 2 * z >= y) {
+          $("#slider").innerHTML = "";
+          return fail(
+            "Use Vin ≤ VDD and VDD greater than twice the threshold.",
+          );
+        }
+        const out = inverter(x, y, z);
+        $("#meter").textContent = eng(out, "V");
+        graph(
+          (t) => inverter(t, y, z),
+          y,
+          0,
+          y,
+          x,
+          "Input (V)",
+          "Output (V)",
+          fmt,
+          fmt,
+        );
+        if (!fromSlider) range("Sweep input voltage", 0, y, x);
+        metric(
+          ["Switch point", eng(y / 2, "V")],
+          [
+            "Output",
+            x === y / 2
+              ? "Transition"
+              : x < y / 2
+                ? "Upper branch"
+                : "Lower branch",
+          ],
+        );
+        explain(
+          "VM = VDD / 2 = " +
+            eng(y / 2, "V") +
+            "<br>u = min(Vin, VDD − Vin) = " +
+            eng(Math.min(x, y - x), "V"),
+          "For u ≤ VT, one transistor is off. Otherwise let p = VDD − u − VT and d = p − √(p² − (u − VT)²). The lower branch is d and the upper branch is VDD − d. At the ideal discontinuity we display the midpoint. Equal device strengths, no channel-length modulation.",
+        );
+      }
+    }
     let active = 0,
       bits = 0x99;
     const scales = { k: 1e3, M: 1e6, p: 1e-12, n: 1e-9, µ: 1e-6, m: 1e-3 };
@@ -494,7 +1002,8 @@
         '">';
     }
     function draw(fromSlider = false) {
-      if (active === 3) return map();
+      if ([3, 4].includes(active)) return map();
+      if ([5, 6, 10].includes(active)) return digital();
       const a = labs[active][4].map((field, i) => {
         const el = $("#i" + i),
           n = el.valueAsNumber,
@@ -505,7 +1014,8 @@
           n >= 0 &&
           (n >= 1e-6 ||
             (n === 0 &&
-              ((active === 2 && i < 3) || (active === 1 && i === 0))));
+              ((active === 2 && i < 3) ||
+                ([1, 8, 9].includes(active) && i === 0))));
         el.setAttribute("aria-invalid", !valid);
         return valid ? n * (scales[unit[0]] || 1) : NaN;
       });
@@ -520,6 +1030,7 @@
         return;
       }
       const [x, y, z, k] = a;
+      if (active >= 7) return extra(x, y, z, fromSlider);
       if (active === 0) {
         const { tau, fc, db, phase } = lowpass(x, y, z);
         $("#meter").textContent = eng(fc, "Hz");
@@ -604,20 +1115,56 @@
       }
     }
     function map() {
-      $("#meter").textContent = simplify(bits);
+      const width = active === 4 ? 4 : 3;
+      $("#meter").textContent = simplify(bits, width);
       const terms = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 1 << width; i++) {
         const on = !!(bits & (1 << i)),
           cell = $("#m" + i);
+        cell.classList.remove("grouped");
         cell.textContent = +on;
         cell.setAttribute("aria-pressed", on);
         if (on) terms.push(i);
       }
       $("#plot").textContent = "Σm(" + terms.join(", ") + ")";
       explain(
-        "F(A,B,C) = " + simplify(bits),
-        "Read A down the rows and BC across the columns in Gray code order. Group 1s in rectangles of 1, 2, 4 or 8 cells. Keep only variables that stay constant in each group. A prime (′) means NOT, adjacent letters mean AND, and + means OR. The solver minimizes terms first, then literals.",
+        (width === 3 ? "F(A,B,C) = " : "F(A,B,C,D) = ") + simplify(bits, width),
+        (width === 3
+          ? "Read A down and BC across. "
+          : "Read AB down and CD across in Gray code order. ") +
+          "Group 1s in rectangles of a power-of-two number of cells. Keep only variables that stay constant in each group. A prime (′) means NOT, adjacent letters mean AND, and + means OR. The solver minimizes terms first, then literals.",
       );
+
+      if (bits) {
+        const groups = document.createElement("div");
+        groups.id = "groups";
+        groups.innerHTML =
+          "<small>Tap a term to highlight its cells</small><br>";
+        for (const term of $("#meter").textContent.split(" + ")) {
+          const ids = terms.filter((i) =>
+            (term.match(/[ABCD]′?/g) || []).every(
+              (lit) =>
+                Boolean(i & (1 << (width - 1 - "ABCD".indexOf(lit[0])))) ===
+                (lit.length === 1),
+            ),
+          );
+          const button = document.createElement("button");
+          button.textContent =
+            term + " · " + (ids.length > 8 ? "all cells" : ids.join(", "));
+          button.setAttribute("aria-pressed", false);
+          button.onclick = () => {
+            const show = button.getAttribute("aria-pressed") !== "true";
+            groups
+              .querySelectorAll("button")
+              .forEach((b) => b.setAttribute("aria-pressed", false));
+            button.setAttribute("aria-pressed", show);
+            for (const i of terms)
+              $("#m" + i).classList.toggle("grouped", show && ids.includes(i));
+          };
+          groups.append(button);
+        }
+        $("#plot").append(groups);
+      }
     }
     function openLab(i) {
       active = i;
@@ -663,16 +1210,82 @@
               "</select></div></div>",
           )
           .join("") + '<div class="field" id="slider"></div>';
-      if (i === 3) {
-        bits = 0x99;
+      const controls = $("#controls");
+      $("#plot").innerHTML = "";
+      if (i === 5)
+        controls.innerHTML =
+          select(
+            "gate",
+            "Gate",
+            ["AND", "OR", "NOT", "XOR", "NAND", "NOR", "XNOR"].map((x) => [
+              x,
+              x,
+            ]),
+            "AND",
+          ) +
+          '<div class="row field"><button id="A" value="1"></button><button id="B" value="0"></button></div>';
+      if (i === 6) {
+        const bands = colours
+          .slice(0, 10)
+          .map((name, j) => [j, name + " · " + j]);
+        controls.innerHTML =
+          select("first", "First digit", bands.slice(1), 4) +
+          select("second", "Second digit", bands, 7) +
+          select(
+            "mult",
+            "Multiplier",
+            [...bands, [-1, "Gold · −1"], [-2, "Silver · −2"]].map(([k, v]) => [
+              k,
+              v.split(" ·")[0] + " × " + 10 ** k,
+            ]),
+            2,
+          ) +
+          select(
+            "tol",
+            "Tolerance",
+            [1, 2, 5, 6, 7, 8, 10, 11].map((k) => [k, colours[k]]),
+            10,
+          );
+      }
+      if (i === 8)
+        controls.insertAdjacentHTML(
+          "afterbegin",
+          select(
+            "mode",
+            "Configuration",
+            [
+              [1, "Inverting"],
+              [0, "Non-inverting"],
+            ],
+            1,
+          ),
+        );
+      if (i === 10)
+        controls.innerHTML =
+          select(
+            "base",
+            "Input base",
+            [
+              [2, "Binary"],
+              [8, "Octal"],
+              [10, "Decimal"],
+              [16, "Hexadecimal"],
+            ],
+            16,
+          ) +
+          '<div class="field"><label for="digits">Value</label><input id="digits" value="FF" autocomplete="off" spellcheck="false"></div>';
+      if (i === 3 || i === 4) {
+        bits = i === 3 ? 0x99 : 0x0505;
         $("#controls").innerHTML =
-          '<div class="row"><b>Truth table</b><button id="clear">Clear</button><button id="invert">Invert</button></div>' +
-          '<table aria-label="Karnaugh map"><tr><th>A / BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>' +
-          [0, 1]
+          '<div class="row"><b>Map</b><button id="clear">Clear</button><button id="invert">Invert</button></div>' +
+          '<table aria-label="Karnaugh map"><tr><th>' +
+          (i === 3 ? "A / BC" : "AB / CD") +
+          "</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>" +
+          (i === 3 ? [0, 1] : [0, 1, 3, 2])
             .map(
               (a) =>
                 "<tr><th>" +
-                a +
+                (i === 3 ? a : a.toString(2).padStart(2, "0")) +
                 "</th>" +
                 [0, 1, 3, 2]
                   .map((b) => {
@@ -703,9 +1316,13 @@
       .forEach((el, i) => (el.onclick = () => openLab(i)));
     $("#reset").onclick = () => openLab(active);
     $("#controls").onclick = ({ target }) => {
-      if (active !== 3) return;
+      if (active === 5 && ["A", "B"].includes(target.id)) {
+        target.value = 1 - Number(target.value);
+        return digital();
+      }
+      if (![3, 4].includes(active)) return;
       if (target.id === "clear") bits = 0;
-      if (target.id === "invert") bits ^= 255;
+      if (target.id === "invert") bits ^= active === 3 ? 255 : 65535;
       if (target.dataset.bit !== undefined)
         bits ^= 1 << Number(target.dataset.bit);
       map();
@@ -725,7 +1342,12 @@
         const unit = f >= 1e6 ? 2 : f >= 1e3 ? 1 : 0;
         $("#u2").selectedIndex = unit;
         $("#i2").value = Number((f / 1000 ** unit).toPrecision(7));
-      } else
+      } else if (active === 9)
+        $("#i0").value =
+          target.valueAsNumber < 1e-6
+            ? 0
+            : Number(target.valueAsNumber.toPrecision(7));
+      else
         $("#i1").value =
           target.valueAsNumber < 1e-6
             ? 0
@@ -733,5 +1355,19 @@
       draw(true);
     };
     openLab(0);
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          $("#offline").textContent =
+            "✓ Available offline · Add to your home screen from the browser menu";
+        })
+        .catch(
+          () =>
+            ($("#offline").textContent =
+              "Offline setup unavailable. Reload when connected."),
+        );
+    }
   </script>
 </html>

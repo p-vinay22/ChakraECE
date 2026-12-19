@@ -1,0 +1,13 @@
+# Release notes
+
+## 0.2.0
+
+- Added the four-variable Karnaugh solver, selectable groups on both maps and seven logic gates.
+- Added a four-band resistor decoder, astable 555 waveform, op-amp gain plot, matched CMOS inverter curve and exact integer base conversion.
+- Added home-screen installation assets and offline caching for GitHub Pages.
+- Verified Boolean equivalence for every three- and four-variable truth table. This checks the output function, not the optimality of every expression.
+- Mobile testing used Chromium at a simulated 360 px width. Physical Android installation remains unverified.
+
+## 0.1.0
+
+Initial RC filter, loaded divider, NMOS and three-variable Karnaugh experiments.

@@ -1,8 +1,12 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.1 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.2 uses no external libraries, remote services or analytics.
 
-## Run offline
+## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
+
+On Android, open the link in Chrome. Wait for “Available offline” and use the browser menu to add the app to your home screen. Visit online again for updates. Clearing site storage removes the offline copy.
+
+## Run offline from a file
 
 [Open index.html on GitHub](https://github.com/p-vinay22/ChakraECE/blob/main/index.html). Use the file menu to download the raw file. Open the saved HTML in a JavaScript-enabled browser. If your phone shows the source, open the downloaded file from Files with Chrome. The GitHub code viewer does not execute the app.
 
@@ -10,18 +14,27 @@ Switching experiments restores the example values. Reset restores the current ex
 
 ## Try these experiments
 
-| Tool | Inputs | Check your result |
-| --- | --- | --- |
-| RC low-pass | 10 kΩ and 100 nF | Cutoff ≈ 159.15 Hz. Move the slider to the centre for −3.01 dB. |
-| Divider | 5 V with two 10 kΩ resistors and a 10 kΩ load | 2.50 V unloaded, 1.667 V loaded |
-| NMOS | VGS = 1.8 V, VT = 0.6 V, k = 1 mA/V² | At VDS = 1 V expect 0.70 mA. Saturation begins at 1.2 V and 0.72 mA. |
-| Karnaugh map | Set minterms 0, 2, 4 and 6 | The first and last columns wrap together, giving C′. |
+| Tool               | Inputs                                        | Check your result                                                    |
+| ------------------ | --------------------------------------------- | -------------------------------------------------------------------- |
+| RC low-pass        | 10 kΩ and 100 nF                              | Cutoff ≈ 159.15 Hz. Move the slider to the centre for −3.01 dB.      |
+| Divider            | 5 V with two 10 kΩ resistors and a 10 kΩ load | 2.50 V unloaded, 1.667 V loaded                                      |
+| NMOS               | VGS = 1.8 V, VT = 0.6 V, k = 1 mA/V²          | At VDS = 1 V expect 0.70 mA. Saturation begins at 1.2 V and 0.72 mA. |
+| Karnaugh map       | Set minterms 0, 2, 4 and 6                    | The first and last columns wrap together, giving C′.                 |
+| Four-variable map  | Set 0, 2, 8 and 10                            | Tap B′D′ to see why the four corners form one group.                 |
+| Gates              | XOR with A = B = 1                            | Output 0. Change B to 0 for output 1.                                |
+| Four-band resistor | Yellow, violet, red, gold                     | 4.7 kΩ ±5%                                                           |
+| 555 astable        | A = 1 kΩ, B = 10 kΩ, C = 100 nF               | About 687 Hz at 52.38% duty                                          |
+| Op-amp             | 0.2 V, 10 kΩ input, 100 kΩ feedback           | −2 V inverting or +2.2 V non-inverting                               |
+| CMOS               | 1.8 V supply, matched 0.4 V thresholds        | Switches at 0.9 V                                                    |
+| Bases              | Hexadecimal FF                                | Decimal 255, binary 11111111                                         |
 
-The filter assumes a zero-impedance source and an open load. The divider assumes ideal DC components. The NMOS curve uses the long-channel square-law approximation. It cannot predict a specific foundry process. The Boolean solver supports three inputs without don't-care states.
+The op-amp accepts nonnegative inputs and assumes no output clipping. CMOS uses symmetric ideal square-law transistors. The plotted midpoint represents the ideal transition. The base converter accepts unsigned integers only.
+
+The filter assumes a zero-impedance source and an open load. The divider assumes ideal DC components. The NMOS curve uses the long-channel square-law approximation. It cannot predict a specific foundry process. The Boolean solver supports three or four inputs without don't-care states.
 
 ## Development
 
-Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the analog examples and all 256 Boolean functions. No package installation is required. To serve locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000.
+Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the analog examples and all 256 three-input and 65,536 four-input Boolean functions. No package installation is required. To serve locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000.
 
 ## Contributing
 
