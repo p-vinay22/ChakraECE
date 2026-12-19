@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.2 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.3 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -10,7 +10,12 @@ On Android, open the link in Chrome. Wait for “Available offline” and use th
 
 [Open index.html on GitHub](https://github.com/p-vinay22/ChakraECE/blob/main/index.html). Use the file menu to download the raw file. Open the saved HTML in a JavaScript-enabled browser. If your phone shows the source, open the downloaded file from Files with Chrome. The GitHub code viewer does not execute the app.
 
-Switching experiments restores the example values. Reset restores the current experiment. Changing a unit reinterprets the number shown.
+Search for a tool by topic or name. Switching tools keeps your inputs in the current tab until reload. Reset restores the active example. Switching DC input pairs loads a fresh example. Share the page URL to link to the selected tool without sending your input values. Changing a unit reinterprets the number shown.
+
+## New in 0.3
+
+- [Series RLC resonance](https://p-vinay22.github.io/ChakraECE/#rlc) · With 100 Ω, 10 mH and 100 nF, expect a 5.033 kHz peak. Select Lower or Upper for 70.71% voltage gain across the resistor. Double R to see the bandwidth double. The model assumes ideal L and C and a fixed AC source.
+- [DC power](https://p-vinay22.github.io/ChakraECE/#power) · Try 5 V and 20 mA. A 250 Ω resistor dissipates 100 mW. All six pairs of positive voltage, current, resistance and power magnitudes are supported.
 
 ## Try these experiments
 

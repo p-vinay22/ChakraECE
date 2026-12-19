@@ -1,5 +1,5 @@
 const prefix = "chakraece-pocket-";
-const version = prefix + "0.2.0";
+const version = prefix + "0.3.0";
 const resources = [
   "./",
   "./manifest.webmanifest",

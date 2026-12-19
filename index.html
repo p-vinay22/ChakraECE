@@ -320,6 +320,53 @@
       margin: 4px 4px 4px 0;
       padding: 8px;
     }
+
+    #finder {
+      margin-top: 15px;
+    }
+    #find {
+      padding: 9px 12px;
+    }
+    #find::placeholder {
+      color: var(--dim);
+    }
+    nav {
+      margin: 10px 0 20px;
+      grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+    }
+    #probe {
+      font-size: 16px;
+      color: var(--amber);
+    }
+    #metrics div {
+      flex: 1 1 26%;
+    }
+    #metrics strong {
+      overflow-wrap: anywhere;
+    }
+    #empty {
+      color: var(--amber);
+    }
+    @media (max-width: 760px) {
+      nav {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      nav button {
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 345px) {
+      nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    article #slider .row button {
+      flex: 1;
+    }
+    article #slider {
+      margin: 14px 0 20px;
+    }
   </style>
   <main>
     <header>
@@ -334,8 +381,19 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.2</small>
+      ><small>Pocket lab · v0.3</small>
     </header>
+    <div id="finder">
+      <input
+        type="search"
+        placeholder="Find a tool · try frequency or binary"
+        id="find"
+        aria-label="Find a tool"
+        autocomplete="off"
+      /><small id="empty" hidden
+        >No matching tools. Clear the search to see all.</small
+      >
+    </div>
     <nav aria-label="Experiment"></nav>
     <div class="row">
       <h1></h1>
@@ -482,6 +540,38 @@
     }
     function resistance(a, b, m) {
       return (10 * a + b) * 10 ** m;
+    }
+    // Use a logarithmic frequency axis with the half-power points at ±1.
+    function resonance(r, l, c, position = 0) {
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(l * c)),
+        bw = r / (2 * Math.PI * l),
+        q = f0 / bw;
+      const step = Math.asinh(0.5 / q);
+      const f = f0 * Math.exp(step * position);
+      const reactance = 2 * r * q * Math.sinh(step * position);
+      const impedance = Math.hypot(r, reactance);
+      return {
+        f0,
+        bw,
+        q,
+        f,
+        low: f0 * Math.exp(-step),
+        high: f0 * Math.exp(step),
+        impedance,
+        gain: r / impedance,
+        phase: (Math.atan2(reactance, r) * 180) / Math.PI,
+      };
+    }
+    function power(pair, a, b) {
+      const [v, i] = {
+        VI: [a, b],
+        VR: [a, a / b],
+        VP: [a, b / a],
+        IR: [a * b, a],
+        IP: [b / a, a],
+        RP: [Math.sqrt(a * b), Math.sqrt(b / a)],
+      }[pair];
+      return { V: v, I: i, R: v / i, P: v * i };
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -921,6 +1011,176 @@
         );
       }
     }
+    labs.push(
+      [
+        "RLC",
+        "Series RLC resonance",
+        "Sweep across the resonance peak or jump to a half-power point. Output is measured across R.",
+        "Resonant frequency",
+        [
+          ["Series resistance", 100, ohm],
+          ["Inductance", 10, ["µH", "mH", "H"], 1],
+          ["Capacitance", 100, cap, 1],
+        ],
+      ],
+      [
+        "DC power",
+        "DC power & Ohm’s law",
+        "Pick any two known quantities for one ideal resistor. Use positive magnitudes.",
+        "Dissipated power",
+        [],
+      ],
+    );
+    const quantities = {
+      V: ["Voltage", ["mV", "V", "kV"], 1],
+      I: ["Current", ["µA", "mA", "A"], 1],
+      R: ["Resistance", ohm, 0],
+      P: ["Power", ["µW", "mW", "W", "kW"], 1],
+    };
+    const defaults = { V: 5, I: 20, R: 250, P: 100 };
+    const pairs = ["VI", "VR", "VP", "IR", "IP", "RP"];
+    function powerFields(pair) {
+      return [...pair].map((key) => {
+        const [name, units, idx] = quantities[key];
+        return [name + " (" + key + ")", defaults[key], units, idx];
+      });
+    }
+    const formulas = {
+      VI: ["R = V / I", "P = V × I"],
+      VR: ["I = V / R", "P = V × I"],
+      VP: ["I = P / V", "R = V / I"],
+      IR: ["V = I × R", "P = V × I"],
+      IP: ["V = P / I", "R = V / I"],
+      RP: ["I = √( P / R )", "V = I × R"],
+    };
+    const symbols = { V: "V", I: "A", R: "Ω", P: "W" };
+    function showPower(a, b) {
+      const pair = $("#pair").value,
+        results = power(pair, a, b);
+      const value = (k) => eng(results[k], symbols[k]);
+      $("#meter").textContent = value("P");
+      metric(...["V", "I", "R"].map((k) => [quantities[k][0], value(k)]));
+      art(
+        "Source and resistor in a closed circuit",
+        '<path fill="none" stroke="#5ef1c4" stroke-width="2.5" d="M48 56V22H266V45H255V90H277V45H266M266 90V113H48V74M26 56H70M36 74H60M133 15L146 22L133 29"/>' +
+          '<text x="156" y="15">' +
+          value("I") +
+          '</text><text x="83" y="70">' +
+          value("V") +
+          '</text><text x="239" y="70" text-anchor="end">' +
+          value("R") +
+          '</text><text x="17" y="49">+</text>',
+      );
+      explain(
+        formulas[pair]
+          .map((line, i) => {
+            const [k, formula] = line.split(" = ");
+            return (
+              i +
+              1 +
+              ". " +
+              line +
+              " = " +
+              formula.replace(/[VIRP]/g, value) +
+              " = " +
+              value(k)
+            );
+          })
+          .join("<br>"),
+        "The circuit uses V = IR and P = VI. Calculations use unrounded values. This is an ideal DC model.",
+      );
+    }
+    function showRLC(r, l, c) {
+      const p = Number($("#s").value) / 100;
+      const a = resonance(r, l, c, p);
+      $("#meter").textContent = eng(a.f0, "Hz");
+      $("#probe").textContent = "Probe · " + eng(a.f, "Hz");
+      graph(
+        (t) => resonance(r, l, c, t - 2).gain * 100,
+        4,
+        0,
+        100,
+        p + 2,
+        "Log frequency · L and H are half-power points",
+        "Voltage ratio (%)",
+        (t) => ["", "L", "f₀", "H", ""][t],
+        fmt,
+      );
+      metric(
+        ["Lower L", eng(a.low, "Hz")],
+        ["Upper H", eng(a.high, "Hz")],
+        ["Bandwidth", eng(a.bw, "Hz")],
+        ["Q factor", fmt(a.q)],
+        ["Gain", fmt(a.gain * 100) + "%"],
+        ["|Z|", eng(a.impedance, "Ω")],
+        ["Z angle", fmt(a.phase) + "°"],
+      );
+      explain(
+        "1. f₀ = 1 / (2π√(LC)) = " +
+          eng(a.f0, "Hz") +
+          "<br>2. BW = R / (2πL) = " +
+          eng(a.bw, "Hz") +
+          "<br>3. Q = f₀ / BW = " +
+          fmt(a.q) +
+          "<br>4. |Vᵣ / Vin| = R / |Z| = " +
+          fmt(a.gain),
+        "At resonance the inductive and capacitive reactances cancel. At L and H, the voltage ratio is 1/√2 and resistor power is half its peak. Try doubling R. The bandwidth doubles and Q halves.",
+      );
+    }
+    const ids = [
+      "rc",
+      "divider",
+      "nmos",
+      "kmap3",
+      "kmap4",
+      "gates",
+      "resistor",
+      "555",
+      "opamp",
+      "cmos",
+      "bases",
+      "rlc",
+      "power",
+    ];
+    const searchTerms = [
+      "cutoff frequency low pass",
+      "voltage load",
+      "mosfet transistor",
+      "karnaugh boolean",
+      "karnaugh boolean",
+      "xor nand truth table",
+      "resistance color bands",
+      "astable waveform",
+      "amplifier gain",
+      "inverter transistor",
+      "binary hex octal decimal",
+      "inductor capacitor filter bandwidth quality factor",
+      "current voltage watts resistance ohm",
+    ];
+    const memory = new Map();
+    function remember() {
+      if (!$("#controls").childElementCount) return;
+      const values = {};
+      for (const el of document.querySelectorAll(
+        "#controls input, #controls select,#A,#B,article #s",
+      )) {
+        if (el.id === "s" && active !== 11) continue;
+        values[el.id] = el.value;
+      }
+      memory.set(active, { values, bits });
+    }
+    function filterTools() {
+      const query = $("#find").value.toLowerCase().trim().replace(/[- ]/g, "");
+      let count = 0;
+      document.querySelectorAll("nav button").forEach((b, i) => {
+        b.hidden = !(labs[i].slice(0, 2).join(" ") + searchTerms[i])
+          .toLowerCase()
+          .replace(/[- ]/g, "")
+          .includes(query);
+        if (!b.hidden) count++;
+      });
+      $("#empty").hidden = count !== 0;
+    }
     let active = 0,
       bits = 0x99;
     const scales = { k: 1e3, M: 1e6, p: 1e-12, n: 1e-9, µ: 1e-6, m: 1e-3 };
@@ -1021,15 +1281,18 @@
       });
       const invalid = a.findIndex(Number.isNaN);
       $("#warning").textContent = "";
+      if (active === 11) $("#slider").hidden = invalid !== -1;
       if (invalid !== -1) {
         for (const id of ["meter", "plot", "metrics", "slider", "work"])
-          $("#" + id).innerHTML = "";
+          if (id !== "slider" || active !== 11) $("#" + id).innerHTML = "";
         $("#warning").textContent =
           labs[active][4][invalid][0] +
-          ": enter 0.000001 to 1,000,000 in the selected unit. Zero is also allowed for DC voltages.";
+          ": enter 0.000001 to 1,000,000 in the selected unit.";
         return;
       }
       const [x, y, z, k] = a;
+      if (active === 11) return showRLC(x, y, z);
+      if (active === 12) return showPower(x, y);
       if (active >= 7) return extra(x, y, z, fromSlider);
       if (active === 0) {
         const { tau, fc, db, phase } = lowpass(x, y, z);
@@ -1166,7 +1429,14 @@
         $("#plot").append(groups);
       }
     }
-    function openLab(i) {
+    function openLab(i, reset = false) {
+      if (!reset) remember();
+      else memory.delete(i);
+      const saved = memory.get(i);
+      const pair = saved?.values.pair || "VI";
+      if (i === 12) labs[i][4] = powerFields(pair);
+
+      document.querySelector("article #slider")?.remove();
       active = i;
       const [name, title, intro, caption, fields] = labs[i];
       $("h1").textContent = title;
@@ -1306,15 +1576,68 @@
             .join("") +
           "</table>";
       }
+
+      if (i === 11) {
+        range("Probe frequency", -200, 200, 0);
+        $("#s").step = 1;
+        $("#s").previousElementSibling.id = "probe";
+        $("#slider").insertAdjacentHTML(
+          "beforeend",
+          '<div class="row"><button data-pos="-100">Lower</button><button data-pos="0">Peak</button><button data-pos="100">Upper</button></div>',
+        );
+      }
+      if (i === 12)
+        controls.insertAdjacentHTML(
+          "afterbegin",
+          select(
+            "pair",
+            "Known quantities",
+            pairs.map((p) => [
+              p,
+              quantities[p[0]][0] + " + " + quantities[p[1]][0],
+            ]),
+            pair,
+          ),
+        );
+      if (i === 11) {
+        const slider = $("#slider");
+        $("#plot").after(slider);
+        slider.oninput = () => draw();
+        slider.onclick = ({ target }) => {
+          if (target.dataset.pos !== undefined) {
+            $("#s").value = target.dataset.pos;
+            draw();
+          }
+        };
+      }
+      if (saved) {
+        for (const [id, value] of Object.entries(saved.values)) {
+          const el = document.getElementById(id);
+          if (el) el.value = value;
+        }
+        if (i === 3 || i === 4) bits = saved.bits;
+      }
       draw();
     }
     $("nav").innerHTML = labs
       .map(([name]) => "<button>" + name + "</button>")
       .join("");
-    document
-      .querySelectorAll("nav button")
-      .forEach((el, i) => (el.onclick = () => openLab(i)));
-    $("#reset").onclick = () => openLab(active);
+    document.querySelectorAll("nav button").forEach(
+      (el, i) =>
+        (el.onclick = () => {
+          $("#find").value = "";
+          filterTools();
+          if (location.hash === "#" + ids[i]) openLab(i);
+          else location.hash = ids[i];
+        }),
+    );
+    $("#reset").onclick = () => openLab(active, true);
+    $("#find").oninput = filterTools;
+    function route() {
+      openLab(Math.max(0, ids.indexOf(location.hash.slice(1))));
+    }
+    window.addEventListener("hashchange", route);
+
     $("#controls").onclick = ({ target }) => {
       if (active === 5 && ["A", "B"].includes(target.id)) {
         target.value = 1 - Number(target.value);
@@ -1328,6 +1651,15 @@
       map();
     };
     $("#controls").oninput = ({ target }) => {
+      if (target.id === "pair") {
+        const pair = target.value;
+        memory.set(12, { values: { pair } });
+        active = 12;
+        $("#controls").innerHTML = "";
+        openLab(12);
+        return;
+      }
+      if (active === 11) return draw();
       if (target.id !== "s") return draw();
       if (active === 0) {
         const si = (i) =>
@@ -1354,7 +1686,7 @@
             : Number(target.valueAsNumber.toPrecision(7));
       draw(true);
     };
-    openLab(0);
+    route();
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       navigator.serviceWorker
         .register("./sw.js")

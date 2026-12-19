@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.3.0
+
+- Added a series RLC frequency sweep with half-power markers, phase and impedance.
+- Added a DC resistor calculator with six input combinations and worked equations.
+- Added tool search, direct links, browser navigation and in-tab input retention across all 13 tools.
+
 ## 0.2.0
 
 - Added the four-variable Karnaugh solver, selectable groups on both maps and seven logic gates.

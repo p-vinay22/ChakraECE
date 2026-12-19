@@ -100,3 +100,35 @@ for (let bits = 0; bits <= 65535; bits++) {
 console.log(
   "Additional calculators and all 65,536 four-variable functions passed.",
 );
+const { resonance, power } = require("node:vm").runInNewContext(
+  src + ";({resonance,power})",
+);
+for (const [r, l, c] of [
+  [100, 0.01, 1e-7],
+  [20, 1, 1e-6],
+  [1000, 0.001, 1e-5],
+]) {
+  const peak = resonance(r, l, c);
+  close((peak.low * peak.high) / peak.f0 ** 2, 1);
+  close(peak.high - peak.low, peak.bw);
+  close(peak.gain, 1);
+  close(peak.impedance, r);
+  close(peak.q, Math.sqrt(l / c) / r);
+  for (const point of [-1, 1]) {
+    const a = resonance(r, l, c, point);
+    close(a.gain, Math.SQRT1_2);
+    close(a.phase, 45 * point);
+    const w = 2 * Math.PI * a.f;
+    close(w * l - 1 / (w * c), point * r);
+  }
+}
+for (const known of [
+  { V: 5, I: 0.02, R: 250, P: 0.1 },
+  { V: 24, I: 3, R: 8, P: 72 },
+]) {
+  for (const pair of ["VI", "VR", "VP", "IR", "IP", "RP"]) {
+    const solution = power(pair, known[pair[0]], known[pair[1]]);
+    for (const key of Object.keys(known)) close(solution[key], known[key]);
+  }
+}
+console.log("RLC and all six DC input pairs passed.");
