@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.0
+
+- Added a numerical lab with real matrices, equation solving, vector operations and one-sided FFT amplitudes.
+- Included five editable examples, plot inspection and zoom, CSV downloads, phone keyboard shortcuts and a locally saved draft.
+- Added tests for matrix solving, sampled signals, FFT scaling and invalid scripts.
+
 ## 0.3.0
 
 - Added a series RLC frequency sweep with half-power markers, phase and impedance.

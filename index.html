@@ -367,6 +367,106 @@
     article #slider {
       margin: 14px 0 20px;
     }
+
+    nav button:last-child {
+      grid-row: 1;
+      grid-column: 1;
+      border-color: var(--mint);
+    }
+    .labgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    #lab select,
+    #editor {
+      width: 100%;
+      margin: 4px 0 14px;
+    }
+    #editor,
+    #results pre {
+      display: block;
+      font: 15px/1.65 monospace;
+      background: #071224;
+      color: #c8f3ff;
+      border: 1px solid #30445f;
+      border-radius: 10px;
+      padding: 10px;
+      overflow: auto;
+    }
+    #editor {
+      height: 280px;
+      resize: vertical;
+      font-size: 16px;
+    }
+    #lab button {
+      padding: 9px 12px;
+    }
+    #lab #run {
+      background: var(--mint);
+      color: #06291f;
+      flex: 1;
+    }
+    #lab .row {
+      flex-wrap: wrap;
+    }
+    #lab button:disabled {
+      opacity: 0.45;
+    }
+    #storage {
+      display: block;
+      margin-top: 10px;
+    }
+    #results button {
+      margin: 6px 4px 0 0;
+    }
+    #results .problem {
+      color: var(--amber);
+      overflow-wrap: anywhere;
+    }
+    #results output {
+      display: block;
+      font: 14px monospace;
+      color: var(--amber);
+      margin: 6px 0;
+    }
+    #results svg {
+      width: 100%;
+      display: block;
+      fill: #c0d5e6;
+      font: 13px monospace;
+    }
+    .figure {
+      padding: 10px 0 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 760px) {
+      .labgrid {
+        grid-template-columns: 1fr;
+      }
+    }
+    #keys {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin: 0 0 12px;
+    }
+    #lab #keys button {
+      padding: 9px 0;
+      font: 16px monospace;
+      color: var(--mint);
+    }
+    #state {
+      scroll-margin-top: 24px;
+    }
+    #lab #editor {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    #lab #undo {
+      font-size: 13px;
+    }
   </style>
   <main>
     <header>
@@ -381,7 +481,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.3</small>
+      ><small>Pocket lab · v0.4</small>
     </header>
     <div id="finder">
       <input
@@ -395,25 +495,107 @@
       >
     </div>
     <nav aria-label="Experiment"></nav>
-    <div class="row">
-      <h1></h1>
-      <button id="reset">Reset</button>
+    <div id="classic">
+      <div class="row">
+        <h1></h1>
+        <button id="reset">Reset</button>
+      </div>
+      <p id="intro"></p>
+      <div id="bench">
+        <article>
+          <small id="caption"></small>
+          <div id="meter" aria-live="polite"></div>
+          <div id="warning" role="alert"></div>
+          <div id="plot"></div>
+          <div id="metrics"></div>
+        </article>
+        <aside id="controls"></aside>
+      </div>
+      <details open>
+        <summary>How it works</summary>
+        <div id="work"></div>
+      </details>
     </div>
-    <p id="intro"></p>
-    <div id="bench">
-      <article>
-        <small id="caption"></small>
-        <div id="meter" aria-live="polite"></div>
-        <div id="warning" role="alert"></div>
-        <div id="plot"></div>
-        <div id="metrics"></div>
-      </article>
-      <aside id="controls"></aside>
-    </div>
-    <details open>
-      <summary>How it works</summary>
-      <div id="work"></div>
-    </details>
+    <section id="lab" hidden>
+      <h1>Numerical lab</h1>
+      <p>
+        Edit the script and tap Run. Drag a plot’s slider to inspect a sample.
+      </p>
+      <div class="labgrid">
+        <article>
+          <label for="preset">Worked examples</label>
+          <select id="preset">
+            <option value="">Load an example…</option>
+          </select>
+          <label for="editor">Script · one command per line</label>
+          <textarea
+            id="editor"
+            maxlength="12000"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            wrap="soft"
+          ></textarea>
+          <div id="keys" aria-label="Code shortcuts"></div>
+          <div class="row">
+            <button id="run">Run script</button
+            ><button id="saveScript">Script ↓</button
+            ><button id="undo" hidden>Swap back</button>
+          </div>
+          <small id="storage"></small>
+          <details>
+            <summary>Command guide</summary>
+            <p>
+              This is a small MATLAB-style language for real numbers. Each run
+              starts with a fresh workspace. Angles are radians.
+            </p>
+            <code
+              >A = [2 1; 1 3]<br />b = [5; 5]<br />x = A \ b<br />check =
+              A*x</code
+            >
+            <p>
+              Use numbers inside matrices, spaces or commas between columns and
+              semicolons between rows. Use <code>A'</code> to transpose. Solve
+              square systems with <code>solve(A,b)</code> or <code>A \ b</code>.
+            </p>
+            <code>t = 0:0.01:1;<br />y = sin(2*pi*5*t);<br />plot(t,y)</code>
+            <p>
+              Use <code>start:step:end</code> or
+              <code>linspace(start,end,count)</code>. Use
+              <code>.* ./ .^</code> for elementwise products, division and
+              powers. Use <code>*</code> for matrix multiplication.
+            </p>
+            <p>
+              <code>sin cos tan sqrt abs exp log log10 round</code> apply to
+              each element. Use <code>length sum mean rms min max</code> on
+              vectors.
+            </p>
+            <p>
+              <code>plot(y)</code> uses sample numbers starting at 1.
+              <code>spectrum(y,Fs)</code> plots FFT amplitudes from DC to Fs/2
+              in hertz. Use uniformly spaced data and a positive sampling rate.
+              Length must be a power of two from 2 to 4096. No window is
+              applied. Off-bin tones spread across bins.
+            </p>
+            <p>
+              End a line with <code>;</code> to hide printed output. Start a
+              comment with <code>%</code>. Output previews show up to 10 rows
+              and 8 columns. CSV exports include every value.
+            </p>
+            <p>
+              Limits per run include 4096 values per array, 32×32 linear systems
+              and six plots. Complex numbers, indexing, loops, toolboxes and
+              arbitrary MATLAB files are unsupported.
+            </p>
+          </details>
+        </article>
+        <aside>
+          <small id="state" role="status"></small>
+          <div id="results"></div>
+        </aside>
+      </div>
+    </section>
     <small id="offline"></small>
     <footer>
       ChakraECE · MIT<a href="https://github.com/p-vinay22/ChakraECE/issues"
@@ -572,6 +754,358 @@
         RP: [Math.sqrt(a * b), Math.sqrt(b / a)],
       }[pair];
       return { V: v, I: i, R: v / i, P: v * i };
+    }
+    // Real-valued matrix interpreter. User input is never executed as JavaScript.
+    function fftAmplitude(y, fs) {
+      const n = y.length;
+      if (!(fs > 0) || n < 2 || n & (n - 1))
+        throw Error(
+          "Use a positive sampling rate and a power of two samples (2, 4, …, 4096).",
+        );
+      const re = y.slice(),
+        im = Array(n).fill(0);
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        while (j & bit) {
+          j ^= bit;
+          bit >>= 1;
+        }
+        j ^= bit;
+        if (i < j) [re[i], re[j]] = [re[j], re[i]];
+      }
+      for (let m = 2; m <= n; m *= 2) {
+        for (let start = 0; start < n; start += m)
+          for (let k = 0; k < m / 2; k++) {
+            const a = start + k,
+              b = a + m / 2,
+              theta = (-2 * Math.PI * k) / m,
+              c = Math.cos(theta),
+              s = Math.sin(theta);
+            const u = re[b] * c - im[b] * s,
+              v = re[b] * s + im[b] * c;
+            re[b] = re[a] - u;
+            im[b] = im[a] - v;
+            re[a] += u;
+            im[a] += v;
+          }
+      }
+      return {
+        x: Array.from({ length: n / 2 + 1 }, (_, i) => (i * fs) / n),
+        y: re
+          .slice(0, n / 2 + 1)
+          .map(
+            (r, i) =>
+              (Math.hypot(r, im[i]) * (i === 0 || i === n / 2 ? 1 : 2)) / n,
+          ),
+      };
+    }
+    function solveSystem(A, B) {
+      const n = A.length;
+      if (n !== A[0].length || n !== B.length || n > 32)
+        throw Error(
+          "Use a square matrix up to 32 × 32 and a right side with the same row count.",
+        );
+      const rows = A.map((row, i) => row.concat(B[i]));
+      const tol = Number.EPSILON * n * Math.max(...A.flat().map(Math.abs));
+      for (let k = 0; k < n; k++) {
+        let pivot = k;
+        for (let i = k + 1; i < n; i++)
+          if (Math.abs(rows[i][k]) > Math.abs(rows[pivot][k])) pivot = i;
+        [rows[k], rows[pivot]] = [rows[pivot], rows[k]];
+        const d = rows[k][k];
+        if (Math.abs(d) <= tol)
+          throw Error(
+            "Singular or poorly conditioned matrix. Check for dependent equations.",
+          );
+        rows[k] = rows[k].map((x) => x / d);
+        for (let i = 0; i < n; i++)
+          if (i !== k) {
+            const f = rows[i][k];
+            rows[i] = rows[i].map((x, j) => x - f * rows[k][j]);
+          }
+      }
+      return rows.map((r) => r.slice(n));
+    }
+    const unaryMath = {
+      sin: Math.sin,
+      cos: Math.cos,
+      tan: Math.tan,
+      exp: Math.exp,
+      log: Math.log,
+      log10: Math.log10,
+      abs: Math.abs,
+      sqrt: Math.sqrt,
+      round: Math.round,
+    };
+    function runLab(code) {
+      const env = new Map([["pi", [[Math.PI]]]]),
+        figures = [],
+        output = [];
+      let budget = 2000000,
+        line = 0,
+        stored = 0;
+      const spend = (n) => {
+        budget -= n;
+        if (budget < 0)
+          throw Error("Calculation too large. Reduce the sample count.");
+      };
+      const isScalar = (a) => a.length === 1 && a[0].length === 1;
+      function scalar(a) {
+        if (!isScalar(a)) throw Error("Expected one number.");
+        return a[0][0];
+      }
+      function vector(a) {
+        if (a.length !== 1 && a[0].length !== 1)
+          throw Error("Expected a row or column vector.");
+        return a.flat();
+      }
+      function valid(a) {
+        if (!a.length || !a[0].length || a.length * a[0].length > 4096)
+          throw Error("Use 1 to 4096 values per array.");
+        spend(a.length * a[0].length);
+        if (
+          !a.every(
+            (row) => row.length === a[0].length && row.every(Number.isFinite),
+          )
+        )
+          throw Error(
+            "Check matrix row lengths, division by zero or the real number domain.",
+          );
+        return a;
+      }
+      function calc(a, op, b) {
+        if (op === "\\") return solveSystem(a, b);
+        if (op === "*" && !isScalar(a) && !isScalar(b)) {
+          const m = a.length,
+            n = b[0].length,
+            k = b.length;
+          if (a[0].length !== k)
+            throw Error(
+              "Matrix dimensions disagree. For sample-by-sample products use .*",
+            );
+          if (m * n > 4096)
+            throw Error("Matrix product exceeds 4096 elements.");
+          spend(m * n * k);
+          return a.map((row) =>
+            Array.from({ length: n }, (_, j) =>
+              row.reduce((sum, x, i) => sum + x * b[i][j], 0),
+            ),
+          );
+        }
+        if (op === "/" && !isScalar(b))
+          throw Error("Use ./ for elementwise division.");
+        if (op === "^" && (!isScalar(a) || !isScalar(b)))
+          throw Error(
+            "Use .^ for elementwise powers or multiply matrices with *.",
+          );
+        if (
+          !isScalar(a) &&
+          !isScalar(b) &&
+          (a.length !== b.length || a[0].length !== b[0].length)
+        )
+          throw Error("Array dimensions must match.");
+        return (isScalar(a) ? b : a).map((row, i) =>
+          row.map((_, j) => {
+            const x = isScalar(a) ? scalar(a) : a[i][j],
+              y = isScalar(b) ? scalar(b) : b[i][j];
+            return op === "+"
+              ? x + y
+              : op === "-"
+                ? x - y
+                : op.endsWith("*")
+                  ? x * y
+                  : op.endsWith("/")
+                    ? x / y
+                    : x ** y;
+          }),
+        );
+      }
+      function call(name, args) {
+        const [a, b, c] = args;
+        if (args.length === 1) {
+          if (Object.hasOwn(unaryMath, name))
+            return a.map((row) => row.map(unaryMath[name]));
+          if (name === "transpose")
+            return a[0].map((_, i) => a.map((row) => row[i]));
+          if (name === "length") return [[Math.max(a.length, a[0].length)]];
+          if (["max", "min", "sum", "mean", "rms"].includes(name)) {
+            const v = vector(a);
+            const sum = v.reduce((s, x) => s + (name === "rms" ? x * x : x), 0);
+            return [
+              [
+                name === "min"
+                  ? Math.min(...v)
+                  : name === "max"
+                    ? Math.max(...v)
+                    : name === "rms"
+                      ? Math.sqrt(sum / v.length)
+                      : name === "mean"
+                        ? sum / v.length
+                        : sum,
+              ],
+            ];
+          }
+        }
+        if (name === "linspace" && args.length === 3) {
+          const lo = scalar(a),
+            hi = scalar(b),
+            n = scalar(c);
+          if (!Number.isInteger(n) || n < 2 || n > 4096)
+            throw Error("linspace needs 2 to 4096 points.");
+          return [
+            Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1)),
+          ];
+        }
+        if (name === "solve" && args.length === 2) return solveSystem(a, b);
+        if (name === "spectrum" && args.length === 2) {
+          const f = fftAmplitude(vector(a), scalar(b));
+          if (![...f.x, ...f.y].every(Number.isFinite))
+            throw Error("FFT overflow.");
+          figures.push({ ...f, fft: true });
+          return [f.y];
+        }
+        if (name === "plot" && (args.length === 1 || args.length === 2)) {
+          const y = vector(b || a),
+            x = b ? vector(a) : y.map((_, i) => i + 1);
+          if (y.length < 2 || x.length !== y.length)
+            throw Error("Plot two or more points with equal x and y lengths.");
+          figures.push({ x, y });
+          return [y];
+        }
+        throw Error(
+          "Check the function name or argument count for " + name + ".",
+        );
+      }
+      const precedence = {
+        "+": 1,
+        "-": 1,
+        "*": 2,
+        "/": 2,
+        "\\": 2,
+        ".*": 2,
+        "./": 2,
+        "^": 4,
+        ".^": 4,
+      };
+      function evaluate(source) {
+        const re =
+          /\s*(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|[A-Za-z]\w*|\.[*/^]|[+*/^(),:'\\-]|\[[^\]]*\])/gy;
+        let tokens = [],
+          pos = 0;
+        while (re.lastIndex < source.length) {
+          const m = re.exec(source);
+          if (!m) throw Error("Unexpected symbol. Check the command guide.");
+          tokens.push(m[1]);
+          if (tokens.length > 300)
+            throw Error("Split long expressions into multiple lines.");
+        }
+        function expression(level = 0) {
+          let t = tokens[pos++],
+            a;
+          if (!t) throw Error("Missing an expression.");
+          if (t === "-" || t === "+") {
+            a = expression(3);
+            if (t === "-") a = a.map((row) => row.map((x) => -x));
+          } else if (t === "(") {
+            a = expression();
+            if (tokens[pos++] !== ")")
+              throw Error("Missing closing parenthesis.");
+          } else if (t.startsWith("[")) {
+            a = t
+              .slice(1, -1)
+              .split(";")
+              .map((row) =>
+                row
+                  .trim()
+                  .split(/\s*,\s*|\s+/)
+                  .map((v) => {
+                    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v))
+                      throw Error(
+                        "Use numeric matrix entries and separate rows with ;",
+                      );
+                    return Number(v);
+                  }),
+              );
+          } else if (Number.isFinite(Number(t))) a = [[Number(t)]];
+          else if (tokens[pos] === "(") {
+            pos++;
+            const args = [expression()];
+            while (tokens[pos] === ",") {
+              pos++;
+              args.push(expression());
+            }
+            if (tokens[pos++] !== ")")
+              throw Error("Expected a comma or closing parenthesis.");
+            a = call(t, args);
+          } else if (env.has(t)) a = env.get(t);
+          else throw Error("Unknown name or token: " + t);
+          valid(a);
+          while (pos < tokens.length) {
+            const op = tokens[pos];
+            if (op === "'") {
+              pos++;
+              a = valid(call("transpose", [a]));
+              continue;
+            }
+            if (op === ":" && level === 0) {
+              pos++;
+              const start = scalar(a),
+                v = scalar(expression(1)),
+                hasStep = tokens[pos] === ":";
+              if (hasStep) pos++;
+              const step = hasStep ? v : 1,
+                end = hasStep ? scalar(expression(1)) : v;
+              const n = Math.floor((end - start) / step + 1e-10) + 1;
+              if (!Number.isFinite(n) || n < 1 || n > 4096)
+                throw Error(
+                  "Use a nonzero step toward the endpoint and 1–4096 samples.",
+                );
+              a = valid([
+                Array.from({ length: n }, (_, i) => start + i * step),
+              ]);
+              continue;
+            }
+            if (!Object.hasOwn(precedence, op) || precedence[op] < level) break;
+            pos++;
+            a = valid(calc(a, op, expression(precedence[op] + 1)));
+          }
+          return a;
+        }
+        const result = expression();
+        if (pos !== tokens.length)
+          throw Error(
+            "Unexpected " +
+              tokens[pos] +
+              ". Use one command per line and explicit multiplication.",
+          );
+        return result;
+      }
+      try {
+        if (code.length > 12000)
+          throw Error("Limit scripts to 12,000 characters.");
+        for (const raw of code.split("\n")) {
+          line++;
+          const statement = raw.split("%")[0].trim();
+          if (!statement) continue;
+          const silent = statement.endsWith(";"),
+            body = statement.replace(/;$/, "").trim();
+          const match = body.match(/^([A-Za-z]\w*)\s*=\s*(.*)$/);
+          const name = match ? match[1] : "ans",
+            source = match ? match[2].trim() : body;
+          if (name === "pi") throw Error("pi is a constant.");
+          const a = evaluate(source);
+          stored += a.length * a[0].length;
+          if (stored > 131072 || figures.length > 6 || env.size > 100)
+            throw Error("Use a smaller script and at most six plots.");
+          env.set(name, a);
+          if (!silent && !(!match && /^(plot|spectrum)\s*\(/.test(source)))
+            output.push({ name, a });
+        }
+        if (!stored) throw Error("Type a calculation first.");
+        return { env, output, figures };
+      } catch (err) {
+        throw Error("Line " + line + " · " + err.message);
+      }
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -1127,6 +1661,316 @@
         "At resonance the inductive and capacitive reactances cancel. At L and H, the voltage ratio is 1/√2 and resistor power is half its peak. Try doubling R. The bandwidth doubles and Q halves.",
       );
     }
+    const examples = {
+      "Signal & FFT": `% Two tones, 50 and 120 Hz
+Fs = 1024;
+t = (0:1023)/Fs;
+a = sin(2*pi*50*t);
+b = 0.4*cos(2*pi*120*t);
+x = a+b;
+peak = max(x)
+r = rms(x)
+plot(t,x)
+spectrum(x,Fs)`,
+      "RC charging": `% Output voltage vs seconds
+R = 10000;
+C = 100e-9;
+tau = R*C
+t = linspace(0,5*tau,201);
+v = 5*(1-exp(-t/tau));
+plot(t,v)
+final = max(v)`,
+      "Mesh currents": `% Two loops share a 2 ohm resistor.
+% 6 I1 - 2 I2 = 10
+% -2 I1 + 4 I2 = 0
+A = [6 -2; -2 4]
+V = [10; 0]
+I = A \\ V
+check = A*I`,
+      "AM modulation": `% 200 Hz carrier and 20 Hz audio
+Fs = 2048;
+t = (0:2047)/Fs;
+m = 0.6;
+x = (1+m*cos(2*pi*20*t)).*cos(2*pi*200*t);
+plot(t,x)
+spectrum(x,Fs)`,
+      "Series RLC": `% Resistor voltage gain vs Hz
+R = 100;
+L = 0.01;
+C = 100e-9;
+f = 100:10:12000;
+w = 2*pi*f;
+X = w*L-1./(w*C);
+gain = R./sqrt(R^2+X.^2);
+f0 = 1/(2*pi*sqrt(L*C))
+plot(f,gain)`,
+    };
+    const labNumber = (x) => Number(x.toPrecision(6)).toString();
+    function downloadLab(file, content) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([content], { type: "text/plain;charset=utf-8" }),
+      );
+      link.download = file;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    }
+    function labFigure({ x, y, fft }, number) {
+      const box = document.createElement("div");
+      box.className = "figure";
+      let left = 0,
+        right = x.length - 1;
+      const peak = y.indexOf(Math.max(...y));
+      box.innerHTML =
+        '<div class="row"><b>' +
+        (fft ? "FFT · amplitude" : "Plot " + number) +
+        '</b><button>CSV ↓</button></div><div class="trace"></div><output></output><input type="range" aria-label="Inspect point" min="0" max="' +
+        right +
+        '" value="' +
+        (fft ? peak : 0) +
+        '"><div class="row"><button class="zoom">Zoom in</button><button class="full">Full range</button></div>';
+      box.querySelector("button").onclick = () =>
+        downloadLab(
+          "figure-" + number + ".csv",
+          (fft ? "Hz,amplitude" : "x,y") +
+            "\n" +
+            x.map((v, i) => v + "," + y[i]).join("\n"),
+        );
+      const input = box.querySelector("input"),
+        trace = box.querySelector(".trace"),
+        out = box.querySelector("output");
+      const short = (v) =>
+        Math.abs(v) >= 1e4 || (Math.abs(v) > 0 && Math.abs(v) < 0.001)
+          ? v.toExponential(1)
+          : Number(v.toPrecision(4));
+      let X, Y;
+      function inspect() {
+        const i = input.valueAsNumber;
+        const marker = box.querySelector("circle");
+        marker.setAttribute("cx", X(x[i]));
+        marker.setAttribute("cy", Y(y[i]));
+        out.textContent =
+          (fft ? "f = " : "x = ") +
+          labNumber(x[i]) +
+          (fft ? " Hz   ·   amplitude = " : "   ·   y = ") +
+          labNumber(y[i]);
+      }
+      function render() {
+        const xx = x.slice(left, right + 1),
+          yy = y.slice(left, right + 1);
+        const xmin = Math.min(...xx),
+          xmax = Math.max(...xx),
+          ymin = fft ? 0 : Math.min(...yy),
+          ymax = Math.max(...yy);
+        X = (v) =>
+          xmax === xmin ? 206 : 62 + (288 * (v - xmin)) / (xmax - xmin);
+        Y = (v) =>
+          ymax === ymin ? 95 : 169 - (148 * (v - ymin)) / (ymax - ymin);
+        let chart =
+          '<svg viewBox="0 0 388 204" role="img" aria-label="' +
+          (fft ? "Single-sided amplitude versus hertz" : "Y versus X") +
+          '">';
+        for (let j = 0; j < 5; j++) {
+          const a = 62 + 72 * j,
+            b = 169 - 37 * j;
+          chart +=
+            '<path d="M' +
+            a +
+            " 21V169M62 " +
+            b +
+            'H350" stroke="#344866"/><text x="55" y="' +
+            (b + 4) +
+            '" text-anchor="end">' +
+            short(ymin + ((ymax - ymin) * j) / 4) +
+            "</text>";
+          if (j % 2 === 0)
+            chart +=
+              '<text x="' +
+              a +
+              '" y="190" text-anchor="middle">' +
+              short(xmin + ((xmax - xmin) * j) / 4) +
+              "</text>";
+        }
+        const points = xx
+          .map((v, j) => X(v).toFixed(2) + "," + Y(yy[j]).toFixed(2))
+          .join(" ");
+        trace.innerHTML =
+          chart +
+          '<polyline stroke="#5ef1c4" stroke-width="1.7" fill="none" points="' +
+          points +
+          '"/><circle r="5" fill="#ffc577"/></svg>';
+        input.min = left;
+        input.max = right;
+        box.querySelector(".zoom").disabled = right - left <= 8;
+        box.querySelector(".full").disabled = right - left === x.length - 1;
+        inspect();
+      }
+      input.oninput = inspect;
+      box.querySelector(".zoom").onclick = () => {
+        const span = Math.max(8, Math.floor((right - left) / 4));
+        left = Math.max(
+          left,
+          Math.min(right - span, input.valueAsNumber - Math.floor(span / 2)),
+        );
+        right = left + span;
+        render();
+      };
+      box.querySelector(".full").onclick = () => {
+        left = 0;
+        right = x.length - 1;
+        render();
+      };
+      render();
+      return box;
+    }
+    function executeScript() {
+      const result = $("#results"),
+        editor = $("#editor");
+      result.replaceChildren();
+      try {
+        const { figures, output, env } = runLab(editor.value);
+        $("#state").textContent = "Run complete · " + figures.length + " plots";
+        for (const [i, f] of figures.entries())
+          result.append(labFigure(f, i + 1));
+        const consoleBox = document.createElement("pre");
+        consoleBox.textContent =
+          output
+            .map(
+              ({ name, a }) =>
+                name +
+                " = " +
+                (a.length === 1 ? "" : "\n") +
+                a
+                  .slice(0, 10)
+                  .map(
+                    (row) =>
+                      row.slice(0, 8).map(labNumber).join("  ") +
+                      (row.length > 8 ? " …" : ""),
+                  )
+                  .join("\n") +
+                (a.length > 10 ? "\n…" : ""),
+            )
+            .join("\n\n") ||
+          "No printed output. Remove the final ; to display a value.";
+        result.append(consoleBox);
+        const variables = document.createElement("div");
+        variables.innerHTML = "<b>Variables · export CSV</b><br>";
+        for (const [name, a] of env) {
+          if (name === "pi") continue;
+          const btn = document.createElement("button");
+          btn.textContent = name + "  " + a.length + "×" + a[0].length + " ↓";
+          btn.onclick = () =>
+            downloadLab(
+              name + ".csv",
+              a.map((row) => row.join(",")).join("\n"),
+            );
+          variables.append(btn);
+        }
+        result.append(variables);
+      } catch (e) {
+        $("#state").textContent = "Check your script";
+        const msg = document.createElement("p");
+        msg.className = "problem";
+        msg.textContent = e.message;
+        result.append(msg);
+      }
+    }
+    const editor = $("#editor"),
+      preset = $("#preset"),
+      draftKey = "chakraece.lab.draft";
+    for (const title of Object.keys(examples))
+      preset.add(new Option(title, title));
+    let dirty = false,
+      undoText = "";
+    function persist() {
+      try {
+        localStorage.setItem(draftKey, editor.value);
+        $("#storage").textContent = "Draft saved in this browser";
+      } catch {
+        $("#storage").textContent =
+          "Storage unavailable · download your script";
+      }
+    }
+    function setScript(source, edited = false) {
+      editor.value = source;
+      dirty = edited;
+      persist();
+      executeScript();
+    }
+    preset.onchange = () => {
+      if (!preset.value) return;
+      const text = examples[preset.value];
+      preset.value = "";
+      if (dirty && !confirm("Replace your current draft with this example?"))
+        return;
+      undoText = editor.value;
+      $("#undo").hidden = false;
+      setScript(text);
+    };
+    $("#undo").onclick = () => {
+      const text = editor.value;
+      setScript(undoText, true);
+      undoText = text;
+    };
+    editor.oninput = () => {
+      dirty = true;
+      persist();
+      $("#state").textContent = "Edited · run to update";
+      $("#results").replaceChildren();
+    };
+    editor.onkeydown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        executeScript();
+      }
+    };
+    for (const token of [
+      "=",
+      ":",
+      ";",
+      "(",
+      ")",
+      "[",
+      "]",
+      ".*",
+      "./",
+      ".^",
+      "\\",
+      "pi",
+    ]) {
+      const key = document.createElement("button");
+      key.textContent = token;
+      key.onmousedown = (e) => e.preventDefault();
+      key.onclick = () => {
+        if (editor.value.length + token.length > 12000) return;
+        editor.setRangeText(
+          token,
+          editor.selectionStart,
+          editor.selectionEnd,
+          "end",
+        );
+        editor.focus();
+        editor.dispatchEvent(new Event("input"));
+      };
+      $("#keys").append(key);
+    }
+    $("#run").onclick = () => {
+      executeScript();
+      if (innerWidth <= 760) $("#state").scrollIntoView({ block: "start" });
+    };
+    $("#saveScript").onclick = () => downloadLab("ChakraECE.txt", editor.value);
+    let ready = false;
+    function startLab() {
+      if (ready) return;
+      ready = true;
+      let draft = null;
+      try {
+        draft = localStorage.getItem(draftKey);
+      } catch {}
+      setScript(draft ?? Object.values(examples)[0], draft !== null);
+    }
+
+    labs.push(["Lab", "Numerical lab", "", "", []]);
     const ids = [
       "rc",
       "divider",
@@ -1141,6 +1985,7 @@
       "bases",
       "rlc",
       "power",
+      "lab",
     ];
     const searchTerms = [
       "cutoff frequency low pass",
@@ -1156,9 +2001,11 @@
       "binary hex octal decimal",
       "inductor capacitor filter bandwidth quality factor",
       "current voltage watts resistance ohm",
+      "matlab numerical lab script code fft signal plot graph matrices matrix equations",
     ];
     const memory = new Map();
     function remember() {
+      if (active === 13) return;
       if (!$("#controls").childElementCount) return;
       const values = {};
       for (const el of document.querySelectorAll(
@@ -1438,6 +2285,15 @@
 
       document.querySelector("article #slider")?.remove();
       active = i;
+      $("#classic").hidden = i === 13;
+      $("#lab").hidden = i !== 13;
+      if (i === 13) {
+        document
+          .querySelectorAll("nav button")
+          .forEach((el, j) => el.setAttribute("aria-pressed", j === i));
+        startLab();
+        return;
+      }
       const [name, title, intro, caption, fields] = labs[i];
       $("h1").textContent = title;
       $("#intro").textContent = intro;

@@ -1,10 +1,27 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.3 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.4 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
 On Android, open the link in Chrome. Wait for “Available offline” and use the browser menu to add the app to your home screen. Visit online again for updates. Clearing site storage removes the offline copy.
+
+## [Numerical lab](https://p-vinay22.github.io/ChakraECE/#lab)
+
+Edit a script and tap **Run script**. Try the signal example and change 120 to 180. The second FFT peak moves from 120 Hz to 180 Hz while its amplitude stays at 0.4. Use the plot slider and zoom to inspect samples. Download plots as paired CSV columns, variables as numeric CSV files and scripts as plain text.
+
+The five examples cover tone analysis, capacitor charging, two-loop mesh equations, amplitude modulation and series RLC response. The latest script is saved locally when browser storage is available. It is not included in shared links. Keep a downloaded copy before clearing browser data.
+
+This is an independent real-valued interpreter with a limited MATLAB-style syntax. Use one statement per line. The in-app guide lists functions and limits. For example, solve for mesh currents with the following script.
+
+```matlab
+A = [6 -2; -2 4]
+V = [10; 0]
+I = A \ V
+check = A*I
+```
+
+Expected currents are 2 A and 1 A. Multiplication recovers the source vector. The solver uses partial pivoting. Ill-conditioned systems can be inaccurate. The lab supports neither general MATLAB programs nor finite-element analysis.
 
 ## Run offline from a file
 

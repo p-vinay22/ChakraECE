@@ -132,3 +132,43 @@ for (const known of [
   }
 }
 console.log("RLC and all six DC input pairs passed.");
+const { runLab, fftAmplitude } = require("node:vm").runInNewContext(
+  src + ";({runLab,fftAmplitude})",
+);
+const sample = runLab(`Fs=1024;
+t=(0:1023)/Fs;
+x=sin(2*pi*50*t)+0.4*cos(2*pi*120*t);
+spectrum(x,Fs)`).figures[0];
+close(sample.x[50], 50);
+close(sample.y[50], 1);
+close(sample.y[120], 0.4);
+close(fftAmplitude([1, 1, 1, 1], 10).y[0], 1);
+close(fftAmplitude([1, -1, 1, -1], 10).y[2], 1);
+const result = runLab(`A=[6 -2; -2 4]
+V=[10;0]
+I=A \\ V
+check=A*I
+t=linspace(0,1,5);
+a=t.*t;
+b=mean(a)
+c=-2^2
+D=A'`).env;
+close(result.get("I")[0][0], 2);
+close(result.get("I")[1][0], 1);
+close(result.get("check")[0][0], 10);
+close(result.get("b")[0][0], 0.375);
+close(result.get("c")[0][0], -4);
+for (const invalid of [
+  "a=1/0",
+  "x=0:0:4",
+  "spectrum([1 2 3],4)",
+  "A=[1 2;3]",
+  "solve([1 2;2 4],[1;2])",
+  "plot([1 2],[1 2 3])",
+  "0:5000",
+  "window.alert(1)",
+  "constructor(1)",
+  "sqrt(-1)",
+])
+  assert.throws(() => runLab(invalid), /Line 1/);
+console.log("Numerical workspace tests passed");
