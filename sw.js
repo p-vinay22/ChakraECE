@@ -1,10 +1,12 @@
 const prefix = "chakraece-pocket-";
-const version = prefix + "1.2.0";
+const version = prefix + "1.3.0";
 const resources = [
   "./",
   "./studio.js",
   "./vlsi.html",
   "./vlsi.js",
+  "./signals.html",
+  "./signals.js",
   "./manifest.webmanifest",
   "./icon192.png",
   "./icon512.png",

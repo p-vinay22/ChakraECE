@@ -489,3 +489,52 @@ console.log("Breadboard isolation and jumper checks passed");
     "VLSI device, corner, noise margin, carrier and power checks passed.",
   );
 }
+{
+  const sigsrc = require("node:fs").readFileSync("signals.js", "utf8");
+  const { run, defaults, filterKernel, link } =
+    require("node:vm").runInNewContext(
+      sigsrc + ";({run,defaults,filterKernel,link})",
+    );
+  const demo = (k, p = {}) => run(k, { ...defaults(k), ...p });
+  for (const k of ["sample", "analog", "digital", "channel", "fft", "fir"]) {
+    const { plots } = demo(k);
+    for (const s of plots)
+      for (const a of s.ys) {
+        assert.equal(a.length, s.x.length);
+        assert.ok(a.every(Number.isFinite));
+      }
+  }
+  for (const [i, v] of demo("sample").plots[1].ys[0].entries())
+    close(v, Math.cos((2 * Math.PI * 300 * i) / 1200));
+  const am = demo("analog").plots[1].ys[0];
+  close(am[60], 1);
+  close(am[56], 0.375);
+  close(am[64], 0.375);
+  const fm = demo("analog", { kind: 1 }).plots[0].ys[0];
+  assert.ok(fm.every((v) => Math.abs(v) <= 1));
+  assert.throws(() => demo("digital", { bits: "21" }));
+  const bpsk = demo("digital", { key: 2, bits: "10" }).plots[1].ys[0];
+  close(bpsk[0], 1);
+  close(bpsk[80], -1);
+  for (const q of [0, 1]) {
+    const r = link(0, 7, q);
+    assert.ok(Math.abs(r.ber - 0.07865) < 0.01);
+    assert.equal(r.bad, link(0, 7, q).bad);
+    assert.ok(link(6, 7, q).ber < r.ber);
+  }
+  for (const window of [0, 1]) {
+    const bins = demo("fft", { window }).plots[1].ys[0];
+    close(bins[32], 1);
+    close(bins[192], 0.6);
+  }
+  const kernel = filterKernel(700, 8192, 31);
+  close(
+    kernel.reduce((a, b) => a + b),
+    1,
+  );
+  kernel.forEach((x, i) => close(x, kernel[30 - i]));
+  assert.ok(demo("fir").plots[1].ys[0][192] < 0.001);
+  console.log(
+    "Signal lab sample, modulation, BER, spectrum and filter checks passed.",
+  );
+}

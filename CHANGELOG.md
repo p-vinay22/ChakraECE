@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.3.0
+
+Added a standalone offline Signals & Communications lab with six experiments, measurement cursors, PNG and CSV downloads, and numerical regression tests.
+
 ## 1.2.0
 
 Added a separate offline VLSI Tools page with six device workspaces, pinned comparisons, graph cursors, PNG and CSV downloads, and numerical checks.

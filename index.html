@@ -321,7 +321,7 @@
       padding: 8px;
     }
 
-    #vlsiEntry {
+    :is(#vlsiEntry, #signalEntry) {
       display: flex;
       align-items: center;
       gap: 14px;
@@ -334,13 +334,18 @@
       font-weight: 700;
       border-radius: 14px;
     }
-    #vlsiEntry small {
+    :is(#vlsiEntry, #signalEntry) small {
       display: block;
       color: #cac7ec;
     }
-    #vlsiEntry span:last-child {
+    :is(#vlsiEntry, #signalEntry) span:last-child {
       margin-left: auto;
       font-size: 24px;
+    }
+    #signalEntry {
+      background: linear-gradient(110deg, #0d383e, #132345);
+      border-color: #296060;
+      margin-top: 8px;
     }
     #finder {
       margin-top: 15px;
@@ -884,7 +889,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v1.2</small>
+      ><small>Pocket lab · v1.3</small>
     </header>
     <a id="vlsiEntry" href="./vlsi.html"
       ><svg
@@ -902,6 +907,23 @@
         />
         <rect x="12" y="12" width="8" height="8" /></svg
       ><span>VLSI Tools<small>Devices · CMOS · Power</small></span
+      ><span aria-hidden="true">→</span></a
+    >
+    <a id="signalEntry" href="./signals.html"
+      ><svg
+        width="30"
+        height="30"
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="#6dedcf"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M1 16H5L8 8L12 25L16 3L20 29L24 9L27 16H31" /></svg
+      ><span
+        >Signals &amp; Communications<small
+          >Modulation · Noise · DSP</small
+        ></span
       ><span aria-hidden="true">→</span></a
     >
     <div id="finder">
@@ -4432,7 +4454,7 @@ plot(f,gain)`,
       let html =
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
         escape(title) +
-        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.2 · " +
+        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.3 · " +
         escape(new Date().toLocaleString()) +
         "</small><h1>" +
         escape(title) +

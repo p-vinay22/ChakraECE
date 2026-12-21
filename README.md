@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.2 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.3 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -140,3 +140,16 @@ Tap **VLSI Tools** below the main header for a separate device lab. Pick a tile,
 - **Process corners** overlays TT, FF and SS inverter curves and compares drive currents. The mobility and threshold changes are illustrative.
 
 Pinning is available for MOSFET, CMOS and BJT sweeps. Changing the axes or supply clears the baseline. The lab uses simplified long-channel equations, full ionization for silicon and estimated leakage. It includes no foundry PDK, SPICE calibration or layout parasitics. See each tool’s equations for assumptions. Serve vlsi.html and vlsi.js alongside the main app.
+
+## [Signals & Communications](https://p-vinay22.github.io/ChakraECE/signals.html) · 1.3
+
+Open the separate Signal Lab from the main page. Tap a graph or drag its cursor for a reading. Each graph exports PNG and CSV. **Adjust** jumps to the experiment controls. Settings stay in memory until the page reloads.
+
+- **Sampling** shows a 900 Hz cosine folding to 300 Hz at 1,200 samples per second. Increase the rate above 1,800 to remove aliasing.
+- **AM & FM** compares time and frequency views of a sinusoidal message. The default AM carrier at 1,500 Hz has sidebands at 1,400 and 1,600 Hz.
+- **Digital keying** maps up to 16 binary digits to on-off ASK, FSK or BPSK at 1 kbit/s.
+- **Noise & BER** simulates coherent BPSK or QPSK in white Gaussian noise. The scatter plot shows the first 500 symbols. The BER sweep uses 20,000 bits per point with a repeatable seed. A zero count only means no errors were seen in that run.
+- **FFT spectrum** compares rectangular and Hann windows with two adjustable tones. The 1,024-point FFT has 8 Hz bin spacing.
+- **FIR filter** applies an adjustable Hamming-windowed low-pass filter. The waveform uses known signal history to compensate for group delay. The display is a simulation of ideal signals.
+
+Include signals.html and signals.js in deployments. Open the site online once to update the offline cache.
