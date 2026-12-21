@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.0.0
+
+Added schematic AC sweeps with Bode plots, ideal op-amp analysis, FFT of scope signals, a clocked digital editor, expanded breadboard parts, seven guided labs, project exchange and mobile workspace tabs. Existing 0.9 projects remain readable.
+
 ## 0.9.0
 
 Draw now supports touch dragging, dual scope channels, a virtual meter, a separate DC breadboard, named local projects, full screen and printable HTML lab reports.

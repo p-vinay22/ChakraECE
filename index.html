@@ -727,6 +727,104 @@
     #trace7 .figure + .figure output {
       color: #ffbd75;
     }
+    #studioTabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 14px 0;
+    }
+    #studioTabs button {
+      font-size: 14px;
+      padding: 10px 2px;
+      min-height: 44px;
+    }
+    #studioTabs [aria-pressed="true"],
+    #studio .active10 {
+      background: var(--mint);
+      color: #06202b;
+      font-weight: 700;
+    }
+    #studio {
+      max-width: 740px;
+      margin: auto;
+    }
+    #studio article {
+      padding: 16px;
+      border: 1px solid #304668;
+      background: linear-gradient(135deg, #142744, #0b172b);
+      border-radius: 18px;
+      margin: 12px 0;
+    }
+    #studio h2 {
+      font-size: 21px;
+      margin: 4px 0 10px;
+    }
+    #studio p {
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    #studio label {
+      font-size: 13px;
+      color: #b8cadf;
+      display: block;
+      min-width: 0;
+    }
+    #studio select,
+    #studio input {
+      width: 100%;
+      margin: 5px 0;
+      color: white;
+      font-size: 16px;
+    }
+    #studio .pair10 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    #studio svg {
+      width: 100%;
+      display: block;
+      background: #081528;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    #studio output {
+      display: block;
+      font: 600 15px/1.6 monospace;
+      color: var(--mint);
+      overflow-wrap: anywhere;
+    }
+    #studio button,
+    #switches10 button {
+      min-height: 44px;
+      margin: 3px 4px 3px 0;
+    }
+    #studio input[type="range"] {
+      accent-color: var(--mint);
+      padding: 0;
+      height: 32px;
+    }
+    #studio table {
+      width: 100%;
+      font-size: 14px;
+      border-collapse: collapse;
+    }
+    #studio td,
+    #studio th {
+      padding: 7px 2px;
+      text-align: left;
+      border-bottom: 1px solid #36475a;
+    }
+    #studio .error10 {
+      color: #ffbd90;
+    }
+    #studio [data-signal] {
+      width: 65px;
+    }
+    #studioTabs button:focus-visible {
+      outline: 2px solid white;
+    }
   </style>
   <main>
     <header>
@@ -741,7 +839,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.9</small>
+      ><small>Pocket lab · v1.0</small>
     </header>
     <div id="finder">
       <input
@@ -940,273 +1038,304 @@ R3 out 0 2k</textarea
         <h1>Circuit editor</h1>
         <button id="new6">New</button>
       </div>
-      <div id="top9">
-        <button id="focus9">Full screen</button>
-        <button id="switch9">Breadboard</button>
-        <button id="print9">Lab report ↓</button>
-      </div>
-      <details id="projects9">
-        <summary>Saved projects</summary>
-        <div class="row">
-          <input
-            id="title9"
-            placeholder="Project name"
-            aria-label="Project name"
-            maxlength="60"
-          /><button id="save9">Save</button>
+      <div id="studioTabs" aria-label="Workspaces"></div>
+      <div id="studio" hidden></div>
+      <div id="work10">
+        <div id="top9">
+          <button id="focus9">Full screen</button>
+          <button id="switch9">Breadboard</button>
+          <button id="print9">Lab report ↓</button>
         </div>
-        <div class="row">
-          <select aria-label="Saved projects" id="list9"></select
-          ><button id="load9">Open</button><button id="delete9">Delete</button>
+        <details id="projects9">
+          <summary>Saved projects</summary>
+          <div class="row">
+            <input
+              id="title9"
+              placeholder="Project name"
+              aria-label="Project name"
+              maxlength="60"
+            /><button id="save9">Save</button>
+          </div>
+          <div class="row">
+            <select aria-label="Saved projects" id="list9"></select
+            ><button id="load9">Open</button
+            ><button id="delete9">Delete</button>
+          </div>
+          <div class="row">
+            <button id="export10">Export JSON</button
+            ><button id="import10">Import JSON</button
+            ><input
+              type="file"
+              hidden
+              accept=".json,application/json"
+              id="file10"
+            />
+          </div>
+          <small id="feedback9"
+            >Schematic, breadboard and digital blocks stay in this browser.
+            Clearing site data removes local projects.</small
+          >
+        </details>
+        <div id="bread9" hidden>
+          <p>
+            Tap two empty holes to place a part. Each strip of five holes is
+            connected. The centre gap separates banks. Tap an occupied hole to
+            remove its part.
+          </p>
+          <div class="labgrid">
+            <article>
+              <div class="row">
+                <select id="kind9" aria-label="Breadboard part">
+                  <option value="R">Resistor · Ω</option>
+                  <option value="V">Supply · V</option>
+                  <option value="W">Jumper</option>
+                  <option value="S">Switch</option>
+                  <option value="E">LED · Vf</option>
+                  <option value="D">Diode · Vf</option>
+                  <option value="C">Capacitor · µF</option></select
+                ><input
+                  aria-label="Part value"
+                  id="value9"
+                  type="number"
+                  step="any"
+                  value="1000"
+                />
+              </div>
+              <small id="hint9"></small>
+              <svg
+                id="holes9"
+                viewBox="0 0 360 300"
+                aria-label="Eight-row breadboard"
+              ></svg>
+              <div class="row">
+                <button id="back9">Undo</button
+                ><button id="blank9">Clear</button
+                ><button id="sample9">Example</button>
+              </div>
+            </article>
+            <aside>
+              <div id="switches10"></div>
+              <em>Breadboard readings</em>
+              <p>
+                Place the anode first for LEDs and diodes. Switches start open.
+                Capacitor circuits show the final sample at 5 ms.
+              </p>
+              <div id="bbtrace"></div>
+              <p>
+                First supply lead is positive. The second lead of the first
+                supply sets ground. Readings update automatically.
+              </p>
+              <pre id="bbout9"></pre>
+            </aside>
+          </div>
         </div>
-        <small id="feedback9"
-          >Each save includes both workspaces in this browser. Clearing site
-          data removes local projects.</small
-        >
-      </details>
-      <div id="bread9" hidden>
-        <p>
-          Tap two empty holes to place a part. Each strip of five holes is
-          connected. The centre gap separates banks. Tap an occupied hole to
-          remove its part.
-        </p>
-        <div class="labgrid">
-          <article>
-            <div class="row">
-              <select id="kind9" aria-label="Breadboard part">
-                <option value="R">Resistor · Ω</option>
-                <option value="V">Supply · V</option>
-                <option value="W">Jumper</option></select
-              ><input
-                aria-label="Part value"
-                id="value9"
-                type="number"
-                step="any"
-                value="1000"
-              />
-            </div>
-            <small id="hint9"></small>
-            <svg
-              id="holes9"
-              viewBox="0 0 360 300"
-              aria-label="Eight-row breadboard"
-            ></svg>
-            <div class="row">
-              <button id="back9">Undo</button><button id="blank9">Clear</button
-              ><button id="sample9">Example</button>
-            </div>
-          </article>
-          <aside>
-            <em>DC breadboard</em>
-            <p>
-              First supply lead is positive. The second lead of the first supply
-              sets ground. Readings update automatically.
-            </p>
-            <pre id="bbout9"></pre>
-          </aside>
-        </div>
-      </div>
-      <div id="diagram9">
-        <p>
-          Drag a part onto the grid or tap to place. Tap gold terminals to wire.
-        </p>
-        <span hidden id="ghost9"></span>
-        <div class="labgrid">
-          <article>
-            <div class="tools6" id="palette6">
-              <button data-tool="R">Resistor</button
-              ><button data-tool="V">Voltage</button
-              ><button data-tool="I">Current</button
-              ><button data-tool="C">Capacitor</button
-              ><button data-tool="L">Inductor</button
-              ><button data-tool="D">Diode</button
-              ><button data-tool="E">LED</button
-              ><button data-tool="Q">NPN</button
-              ><button data-tool="M">NMOS</button
-              ><button data-tool="F">Generator</button
-              ><button data-tool="G">Ground</button>
-            </div>
-            <div class="tools6" id="examples7">
-              <button data-preset7="rc">RC charge</button
-              ><button data-preset7="rl">RL rise</button
-              ><button data-preset7="rlc">RLC ring</button>
-            </div>
-            <div class="tools6" style="margin-top: 6px">
-              <button data-load8="D">Rectify</button
-              ><button data-load8="E">LED</button
-              ><button data-load8="Q">NPN</button
-              ><button data-load8="M">NMOS</button>
-            </div>
-            <div id="tip6" role="status"></div>
-            <svg
-              id="canvas6"
-              viewBox="0 0 360 400"
-              aria-label="Circuit drawing grid"
-            ></svg>
-            <div class="tools6">
-              <button id="undo6">Undo</button
-              ><button id="cancel6">Cancel</button
-              ><button id="run6">Simulate</button>
-            </div>
-            <div id="edit6" hidden>
-              <div id="gen8" hidden>
-                <label
-                  >Waveform<select id="shape8">
-                    <option>sine</option>
-                    <option>square</option>
-                    <option>triangle</option>
-                  </select></label
-                >
-                <div class="row">
-                  <label>Frequency (Hz)<input id="freq8" type="number" /></label
-                  ><label>Offset (V)<input id="offset8" type="number" /></label>
+        <div id="diagram9">
+          <p>
+            Drag a part onto the grid or tap to place. Tap gold terminals to
+            wire.
+          </p>
+          <span hidden id="ghost9"></span>
+          <div class="labgrid">
+            <article>
+              <div class="tools6" id="palette6">
+                <button data-tool="R">Resistor</button
+                ><button data-tool="V">Voltage</button
+                ><button data-tool="I">Current</button
+                ><button data-tool="C">Capacitor</button
+                ><button data-tool="L">Inductor</button
+                ><button data-tool="D">Diode</button
+                ><button data-tool="E">LED</button
+                ><button data-tool="Q">NPN</button
+                ><button data-tool="M">NMOS</button
+                ><button data-tool="F">Generator</button
+                ><button data-tool="G">Ground</button>
+              </div>
+              <div class="tools6" id="examples7">
+                <button data-preset7="rc">RC charge</button
+                ><button data-preset7="rl">RL rise</button
+                ><button data-preset7="rlc">RLC ring</button>
+              </div>
+              <div class="tools6" style="margin-top: 6px">
+                <button data-load8="D">Rectify</button
+                ><button data-load8="E">LED</button
+                ><button data-load8="Q">NPN</button
+                ><button data-load8="M">NMOS</button>
+              </div>
+              <div id="tip6" role="status"></div>
+              <svg
+                id="canvas6"
+                viewBox="0 0 360 400"
+                aria-label="Circuit drawing grid"
+              ></svg>
+              <div class="tools6">
+                <button id="undo6">Undo</button
+                ><button id="cancel6">Cancel</button
+                ><button id="run6">Simulate</button>
+              </div>
+              <div id="edit6" hidden>
+                <div id="gen8" hidden>
+                  <label
+                    >Waveform<select id="shape8">
+                      <option>sine</option>
+                      <option>square</option>
+                      <option>triangle</option>
+                    </select></label
+                  >
+                  <div class="row">
+                    <label
+                      >Frequency (Hz)<input id="freq8" type="number" /></label
+                    ><label
+                      >Offset (V)<input id="offset8" type="number"
+                    /></label>
+                  </div>
+                  <small>Set peak amplitude below.</small>
                 </div>
-                <small>Set peak amplitude below.</small>
+                <div class="row">
+                  <label id="unit6" for="val6"></label
+                  ><input type="number" id="val6" step="any" /><button
+                    id="apply6"
+                  >
+                    Apply
+                  </button>
+                </div>
+                <div class="row">
+                  <button id="turn6">Rotate</button
+                  ><button id="remove6">Delete</button>
+                </div>
               </div>
+              <small id="store6"></small>
+            </article>
+            <aside>
               <div class="row">
-                <label id="unit6" for="val6"></label
-                ><input type="number" id="val6" step="any" /><button
-                  id="apply6"
-                >
-                  Apply
-                </button>
+                <em id="resultTitle">DC results</em
+                ><button id="demo6">DC divider</button>
               </div>
-              <div class="row">
-                <button id="turn6">Rotate</button
-                ><button id="remove6">Delete</button>
-              </div>
-            </div>
-            <small id="store6"></small>
-          </article>
-          <aside>
-            <div class="row">
-              <em id="resultTitle">DC results</em
-              ><button id="demo6">DC divider</button>
-            </div>
-            <div id="meter9">
-              <label
-                >Digital meter<select id="mode9">
-                  <option value="V">Voltage difference</option>
-                  <option value="A">Branch current</option>
-                  <option value="W">Branch power</option>
-                  <option value="R">Resistor value</option>
-                </select></label
-              >
-              <div class="row" id="term9">
-                <label>Red (+)<select id="red9"></select></label
-                ><label>Black (−)<select id="black9"></select></label>
-              </div>
-              <select id="meterPart9" aria-label="Meter component"></select
-              ><output id="read9"></output
-              ><small
-                >DC or final sample · Ω shows the selected resistor’s nominal
-                value.</small
-              >
-            </div>
-            <div id="scope7" hidden>
-              <div class="row">
-                <b>Time response</b><small>Time in ms</small>
-              </div>
-              <div class="row">
-                <label>Channel A<select id="probe7"></select></label
-                ><label
-                  >Measure<select id="quantity7">
-                    <option value="voltage">Voltage</option>
-                    <option value="amps">Current</option>
+              <div id="meter9">
+                <label
+                  >Digital meter<select id="mode9">
+                    <option value="V">Voltage difference</option>
+                    <option value="A">Branch current</option>
+                    <option value="W">Branch power</option>
+                    <option value="R">Resistor value</option>
                   </select></label
                 >
+                <div class="row" id="term9">
+                  <label>Red (+)<select id="red9"></select></label
+                  ><label>Black (−)<select id="black9"></select></label>
+                </div>
+                <select id="meterPart9" aria-label="Meter component"></select
+                ><output id="read9"></output
+                ><small
+                  >DC or final sample · Ω shows the selected resistor’s nominal
+                  value.</small
+                >
               </div>
-              <div id="trace7"></div>
-              <div id="channel9">
+              <div id="scope7" hidden>
                 <div class="row">
-                  <label>Channel B<select id="probe9"></select></label
+                  <b>Time response</b><small>Time in ms</small>
+                </div>
+                <div class="row">
+                  <label>Channel A<select id="probe7"></select></label
                   ><label
-                    >Measure<select id="quantity9">
+                    >Measure<select id="quantity7">
                       <option value="voltage">Voltage</option>
                       <option value="amps">Current</option>
                     </select></label
                   >
                 </div>
+                <div id="trace7"></div>
+                <div id="channel9">
+                  <div class="row">
+                    <label>Channel B<select id="probe9"></select></label
+                    ><label
+                      >Measure<select id="quantity9">
+                        <option value="voltage">Voltage</option>
+                        <option value="amps">Current</option>
+                      </select></label
+                    >
+                  </div>
+                </div>
+                <div id="traceB9"></div>
+                <small
+                  >Shared time cursor and zoom · independent vertical
+                  scales</small
+                >
+                <div class="row">
+                  <label
+                    >Duration (ms)<input
+                      id="duration7"
+                      type="number"
+                      step="any" /></label
+                  ><label
+                    >Steps<select id="steps7">
+                      <option>1000</option>
+                      <option>4000</option>
+                    </select></label
+                  ><button id="sweep7">Run</button>
+                </div>
+                <small id="dt7" role="status"></small>
+                <details>
+                  <summary>Reading the waveform</summary>
+                  Sources switch on at zero time. Capacitors start uncharged and
+                  inductors start at zero current. The first point is one time
+                  step later. The diagram shows the final sample. Use a shorter
+                  duration or more steps for fast changes. A backward Euler
+                  start and BDF2 steps can damp fast ringing. Compare both
+                  resolutions before relying on peak values.
+                </details>
               </div>
-              <div id="traceB9"></div>
-              <small
-                >Shared time cursor and zoom · independent vertical
-                scales</small
-              >
-              <div class="row">
-                <label
-                  >Duration (ms)<input
-                    id="duration7"
-                    type="number"
-                    step="any" /></label
-                ><label
-                  >Steps<select id="steps7">
-                    <option>1000</option>
-                    <option>4000</option>
-                  </select></label
-                ><button id="sweep7">Run</button>
-              </div>
-              <small id="dt7" role="status"></small>
               <details>
-                <summary>Reading the waveform</summary>
-                Sources switch on at zero time. Capacitors start uncharged and
-                inductors start at zero current. The first point is one time
-                step later. The diagram shows the final sample. Use a shorter
-                duration or more steps for fast changes. A backward Euler start
-                and BDF2 steps can damp fast ringing. Compare both resolutions
-                before relying on peak values.
+                <summary>Device and generator guide</summary>
+                The white dot marks the positive generator pin, diode anode,
+                collector or drain. The side pin is base or gate. The opposite
+                end is emitter or source. Tap a symbol to edit.
+                <p>
+                  Diode and LED use an adjustable forward knee plus 5 Ω or 20 Ω
+                  respectively. The LED glows above 0.1 mA at the final sample.
+                  NPN uses a 0.7 V base knee with 100 Ω slope and adjustable β,
+                  limited by 10 Ω saturation. NMOS switches to 5 Ω above the
+                  selected gate threshold. Transistor models assume forward
+                  operation. The scope shows collector or drain current.
+                </p>
+                <p>
+                  Generator voltage = offset + peak × waveform. Use at least 20
+                  samples per cycle. These teaching models omit breakdown,
+                  parasitics, body diodes and temperature effects. Device and
+                  generator exports use ChakraECE-specific records.
+                </p>
               </details>
-            </div>
-            <details>
-              <summary>Device and generator guide</summary>
-              The white dot marks the positive generator pin, diode anode,
-              collector or drain. The side pin is base or gate. The opposite end
-              is emitter or source. Tap a symbol to edit.
-              <p>
-                Diode and LED use an adjustable forward knee plus 5 Ω or 20 Ω
-                respectively. The LED glows above 0.1 mA at the final sample.
-                NPN uses a 0.7 V base knee with 100 Ω slope and adjustable β,
-                limited by 10 Ω saturation. NMOS switches to 5 Ω above the
-                selected gate threshold. Transistor models assume forward
-                operation. The scope shows collector or drain current.
-              </p>
-              <p>
-                Generator voltage = offset + peak × waveform. Use at least 20
-                samples per cycle. These teaching models omit breakdown,
-                parasitics, body diodes and temperature effects. Device and
-                generator exports use ChakraECE-specific records.
-              </p>
-            </details>
-            <div id="out6" aria-live="polite"></div>
-            <details>
-              <summary>Generated netlist</summary>
-              <pre id="text6"></pre>
-              <button id="copy6">Export .cir ↓</button>
-            </details>
-            <details open>
-              <summary>How to build a circuit</summary>
-              <p>
-                Start with New. Select a part and tap the grid. Tap its body to
-                edit, rotate or delete it. Enter values in Ω, V, A, µF or mH as
-                labelled. For 1 kΩ enter 1000.
-              </p>
-              <p>
-                Tap a terminal, then another terminal. Tap blank points between
-                them for bends. Reuse a terminal to branch. Crossing lines do
-                not connect. Tap a wire to remove it.
-              </p>
-              <p>
-                Set Ground on one terminal. Blue labels show node voltages.
-                Current is positive from the marked dot or + terminal toward the
-                other end. Negative power indicates a source delivering energy.
-              </p>
-              <small
-                >Ideal linear components. C or L activates the step response. Up
-                to 12 parts. The .cir file contains electrical connections, not
-                drawing positions.</small
-              >
-            </details>
-          </aside>
+              <div id="out6" aria-live="polite"></div>
+              <details>
+                <summary>Generated netlist</summary>
+                <pre id="text6"></pre>
+                <button id="copy6">Export .cir ↓</button>
+              </details>
+              <details open>
+                <summary>How to build a circuit</summary>
+                <p>
+                  Start with New. Select a part and tap the grid. Tap its body
+                  to edit, rotate or delete it. Enter values in Ω, V, A, µF or
+                  mH as labelled. For 1 kΩ enter 1000.
+                </p>
+                <p>
+                  Tap a terminal, then another terminal. Tap blank points
+                  between them for bends. Reuse a terminal to branch. Crossing
+                  lines do not connect. Tap a wire to remove it.
+                </p>
+                <p>
+                  Set Ground on one terminal. Blue labels show node voltages.
+                  Current is positive from the marked dot or + terminal toward
+                  the other end. Negative power indicates a source delivering
+                  energy.
+                </p>
+                <small
+                  >Ideal linear components. C or L activates the step response.
+                  Up to 12 parts. The .cir file contains electrical connections,
+                  not drawing positions.</small
+                >
+              </details>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -1916,7 +2045,7 @@ R3 out 0 2k</textarea
       }
       throw Error("Switching did not converge. Check bias and feedback paths.");
     }
-    function buildNetwork(board) {
+    function buildNetwork(board, connectivityOnly = false) {
       const pins = new Map(),
         connected = new Set();
       for (const p of board.parts)
@@ -1965,6 +2094,7 @@ R3 out 0 2k</textarea
           ].join(" ");
         })
         .join("\n");
+      if (connectivityOnly) return { nodes, source };
       const solution = board.parts.some((p) => /^[CLDEQMF]/.test(p.id))
         ? transient(board, nodes)
         : dcSolve(source);
@@ -2099,7 +2229,8 @@ R3 out 0 2k</textarea
             throw Error("Use an empty hole for each lead.");
           occupied.add(h);
         }
-        if (p.kind === "W") parent[root(p.a)] = root(p.b);
+        if (p.kind === "W" || (p.kind === "S" && p.v))
+          parent[root(p.a)] = root(p.b);
       }
       const supply = layout.find((p) => p.kind === "V");
       if (!supply)
@@ -2107,15 +2238,30 @@ R3 out 0 2k</textarea
       const node = (h) =>
         root(h) === root(supply.b) ? "0" : "N" + (1 + root(h));
       const net = layout
-        .filter((p) => p.kind !== "W")
+        .filter((p) => !"WS".includes(p.kind))
         .map((p, i) => {
           if (node(p.a) === node(p.b))
             throw Error(
               "Both ends of a component share a strip. Move a lead to another row or bank.",
             );
-          return [p.kind + (i + 1), node(p.a), node(p.b), p.v].join(" ");
+          return [
+            p.kind + (i + 1),
+            node(p.a),
+            node(p.b),
+            p.kind === "C" ? p.v * 1e-6 : p.v,
+          ].join(" ");
         })
         .join("\n");
+      if (layout.some((p) => "CDE".includes(p.kind))) {
+        const nodes = new Map(),
+          parts = net.split("\n").map((row) => {
+            const [id, a, b, v] = row.split(" ");
+            nodes.set(id + "a", a);
+            nodes.set(id + "b", b);
+            return { id, value: +v };
+          });
+        return { ...transient({ parts }, nodes), source: net, node };
+      }
       return { ...dcSolve(net), source: net, node };
     }
     // UI
@@ -3777,9 +3923,30 @@ plot(f,gain)`,
     ];
     function breadPaint(msg = "") {
       breadResult = null;
+      $("#bbtrace").replaceChildren();
+      $("#switches10").replaceChildren();
+      bread.forEach((p, i) => {
+        if (p.kind === "S") {
+          const b = document.createElement("button");
+          b.textContent =
+            "Switch " + (i + 1) + " · " + (p.v ? "Closed" : "Open");
+          b.onclick = () =>
+            setBread(bread.map((q) => (q === p ? { ...p, v: 1 - p.v } : q)));
+          $("#switches10").append(b);
+        }
+      });
       try {
         breadResult = breadNetwork(bread);
         const { volts, node, parts } = breadResult;
+        if (breadResult.time) {
+          const cap = parts.find((p) => p.type === "C");
+          $("#bbtrace").append(
+            labFigure(
+              { x: breadResult.time, y: cap.voltage, scope: "V" },
+              cap.id,
+            ),
+          );
+        }
         $("#bbout9").textContent =
           Array.from({ length: 8 }, (_, i) =>
             [0, 5]
@@ -3800,7 +3967,8 @@ plot(f,gain)`,
               (p) =>
                 p.id +
                 "  " +
-                eng(p.v, p.id[0] === "V" ? "V" : "Ω") +
+                eng(p.v, { R: "Ω", C: "F" }[p.id[0]] || "V") +
+                (p.type === "E" ? (p.current > 0.0001 ? " ON" : " OFF") : "") +
                 "  " +
                 eng(p.current, "A"),
             )
@@ -3840,12 +4008,22 @@ plot(f,gain)`,
             (Math.floor(h / 10) + 1) +
             "</text>";
       }
+      let idx = 0;
       for (const p of bread) {
+        const sim = "WS".includes(p.kind) ? null : breadResult?.parts[idx++];
         used.add(p.a);
         used.add(p.b);
         const [x, y] = coordinates9(p.a),
           [u, v] = coordinates9(p.b),
-          colour = { W: "#008366", R: "#995519", V: "#c12e42" }[p.kind];
+          colour = {
+            S: p.v ? "#16846c" : "#687588",
+            D: "#302c62",
+            C: "#087395",
+            E: sim?.current > 0.0001 ? "#ff3546" : "#602330",
+            W: "#008366",
+            R: "#995519",
+            V: "#c12e42",
+          }[p.kind];
         svg +=
           '<path stroke="' +
           colour +
@@ -3869,7 +4047,15 @@ plot(f,gain)`,
             ')"><rect x="-16" y="-10" width="32" height="20" rx="5" fill="' +
             colour +
             '"/><text y="4" text-anchor="middle" fill="white" font-size="12">' +
-            (p.kind === "V" ? "+ −" : "R") +
+            (p.kind === "V"
+              ? "+ −"
+              : p.kind === "S"
+                ? p.v
+                  ? "ON"
+                  : "OFF"
+                : "DE".includes(p.kind)
+                  ? p.kind + " ▸"
+                  : p.kind) +
             "</text></g>";
       }
       for (let h = 0; h < 80; h++) {
@@ -3909,8 +4095,9 @@ plot(f,gain)`,
     }
     $("#kind9").onchange = () => {
       const k = $("#kind9").value;
-      $("#value9").disabled = k === "W";
-      $("#value9").value = k === "V" ? 5 : 1000;
+      $("#value9").disabled = "WS".includes(k);
+      $("#value9").value =
+        { S: 0, W: 0, E: 1.9, D: 0.7, C: 1, V: 5 }[k] ?? 1000;
       breadStart = null;
       breadPaint();
     };
@@ -3928,9 +4115,11 @@ plot(f,gain)`,
         return breadPaint();
       }
       const kind = $("#kind9").value,
-        v = kind === "W" ? 0 : $("#value9").valueAsNumber;
-      if (!Number.isFinite(v) || (kind === "R" && v <= 0))
-        return breadPaint("Enter a valid value. Resistance must be positive.");
+        v = "WS".includes(kind) ? 0 : $("#value9").valueAsNumber;
+      if (!Number.isFinite(v) || ("RCDE".includes(kind) && v <= 0))
+        return breadPaint(
+          "Enter a valid value. Use positive passive values and forward voltages.",
+        );
       setBread([...bread, { kind, v, a: breadStart, b: h }]);
     };
     $("#back9").onclick = () => {
@@ -3980,7 +4169,13 @@ plot(f,gain)`,
         return;
       write9(
         [
-          { name, board, bread, view: !$("#bread9").hidden },
+          {
+            name,
+            board,
+            bread,
+            logic: window.logicProject10?.snapshot(),
+            view: !$("#bread9").hidden,
+          },
           ...list.filter((p) => p.name !== name),
         ],
         "Saved locally · " + name,
@@ -4002,6 +4197,7 @@ plot(f,gain)`,
       if (!p) return;
       checkpoint();
       clearTool();
+      window.logicProject10?.restore(p.logic);
       board = p.board;
       setBread(p.bread);
       view9(p.view);
@@ -4173,13 +4369,15 @@ plot(f,gain)`,
       let html =
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
         escape(title) +
-        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 0.9 · " +
+        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.0 · " +
         escape(new Date().toLocaleString()) +
         "</small><h1>" +
         escape(title) +
         "</h1><p>Simulated " +
         (bb
-          ? "breadboard DC network"
+          ? sol.time
+            ? "breadboard step response"
+            : "breadboard DC network"
           : answer.time
             ? "time response"
             : "DC operating point") +
@@ -4195,6 +4393,11 @@ plot(f,gain)`,
         "</h2><pre>" +
         escape($(bb ? "#bbout9" : "#out6").textContent) +
         "</pre>";
+      if (bb && sol.time && $("#bbtrace svg"))
+        html +=
+          "<figure><h3>First capacitor · V over 5 ms</h3>" +
+          svg($("#bbtrace svg")) +
+          "</figure>";
       if (!bb) {
         html +=
           "<p>Meter · " +
@@ -4862,4 +5065,5 @@ plot(f,gain)`,
         );
     }
   </script>
+  <script src="studio.js"></script>
 </html>

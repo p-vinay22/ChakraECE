@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.9 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.0 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -56,7 +56,7 @@ The filter assumes a zero-impedance source and an open load. The divider assumes
 
 ## Development
 
-Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the analog examples and all 256 three-input and 65,536 four-input Boolean functions. No package installation is required. To serve locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000.
+Edit `index.html` and `studio.js` together. Run `node test.cjs` with Node.js 18+ to check the analog examples and all 256 three-input and 65,536 four-input Boolean functions. No package installation is required. To serve locally, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000.
 
 ## Contributing
 
@@ -106,3 +106,17 @@ In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), tap **Rectify** and sele
 - Open **Breadboard** to experiment with DC sources, jumpers and resistors. Tap two empty holes to place a part. Each group of five holes is connected internally. The two banks are independent. Switching back preserves your schematic.
 - **Saved projects** stores both workspaces in the current browser. Clearing site data deletes projects. Scope settings are temporary.
 - **Lab report** downloads a printable HTML file for the current workspace. Open it in a browser to print. Transient reports include traces and measurements.
+
+## Engineering studio · 1.0
+
+[Open Draw](https://p-vinay22.github.io/ChakraECE/#draw) and select a workspace above the circuit.
+
+- **AC sweep** solves a linear RLC schematic with one V or F source normalized to 1 V. Try RC charge, select C1 and check 159.155 Hz for −3.01 dB and −45°. Choose R1 for the high-pass response. The sweep uses 201 log-spaced frequencies with wrapped phase. Save CSV to compare designs.
+- **Op-amp** models four ideal sine responses. Inverting and non-inverting circuits use R and Rf. Integrator and differentiator use R and C. This separate analysis assumes unlimited rails and bandwidth.
+- **FFT** uses transient voltage or current samples from Draw. Try Rectify and compare F1 voltage with D1 current. Rectangular and Hann windows use coherent gain correction. Zero padding increases bin density. Record length determines actual resolving power.
+- **Digital** connects up to eight blocks to A, B or previous outputs. Tap Clock to sample all flip-flops and enabled four-bit counters together. Downstream gates read counter bit zero. This is an ideal logic model without propagation delays.
+- **Lab guide** has seven formula-based worksheets. Predict the first result, record a trial, vary one input and save all trials to CSV before leaving the worksheet. Values are calculated independently of Draw.
+- **Breadboard** now supports switches, piecewise-linear LEDs and diodes, and capacitors. The first capacitor has a 5 ms trace. A switch changes connectivity and restarts simulation with uncharged capacitors.
+- **Saved projects** includes digital state. Export JSON from Draw to share all three circuits. Import validates data before asking to replace working drafts. Save a named copy before importing. Instrument settings and lab trials are temporary.
+
+Serve the complete repository including studio.js. After changing cached resources, update the version in sw.js.

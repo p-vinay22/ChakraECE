@@ -330,3 +330,81 @@ assert.throws(
   /empty hole/,
 );
 console.log("Breadboard isolation and jumper checks passed");
+{
+  const extra = require("node:fs")
+    .readFileSync("studio.js", "utf8")
+    .split("// Studio interface")[0];
+  const { transfer10, op10, spectrum10, logic10, read10, breadNetwork } =
+    require("node:vm").runInNewContext(
+      src +
+        "\n" +
+        extra +
+        ";({transfer10,op10,spectrum10,logic10,read10,breadNetwork})",
+    );
+  const board = {
+    parts: ["V1", "R1", "C1"].map((id, i) => ({
+      id,
+      x: 100,
+      y: 100,
+      r: 0,
+      value: [5, 1000, 1e-6][i],
+    })),
+    wires: [
+      ["V1a", "R1a"],
+      ["R1b", "C1a"],
+      ["C1b", "V1b"],
+    ].map(([a, b]) => ({ a, b, via: [] })),
+    ground: "V1b",
+  };
+  const f = 1 / (0.002 * Math.PI);
+  for (const id of ["C1", "R1"]) {
+    const z = transfer10(board, id)(f);
+    close(z.db, -3.01029995664);
+    close(z.phase, id === "C1" ? -45 : 45);
+  }
+  const project = { version: 1, name: "AC", board, bread: [] };
+  assert.equal(read10(project).board.parts.length, 3);
+  assert.throws(() =>
+    read10({ ...project, bread: [{ kind: "<svg>", a: 1, b: 2, v: 5 }] }),
+  );
+  assert.throws(() =>
+    read10({ ...project, board: { ...board, ground: "bad" } }),
+  );
+  for (let mode = 0; mode < 4; mode++) {
+    const z = op10(mode, 1000, 10000, 1e-6, f);
+    close(z.gain, [10, 11, 1, 1][mode]);
+    close(z.phase, [180, 0, 90, -90][mode]);
+  }
+  for (const hann of [0, 1]) {
+    const spec = spectrum10(
+      Array.from({ length: 1000 }, (_, i) => 2 * Math.sin((Math.PI * i) / 4)),
+      8000,
+      hann,
+    );
+    close(spec.y[128], 2);
+    close(spec.x[128], 1000);
+  }
+  const blocks = [
+    { type: 7, a: "A", q: 0 },
+    { type: 7, a: "G1", q: 0 },
+    { type: 8, a: "A", q: 15 },
+  ];
+  assert.equal(logic10({ A: 1 }, blocks, true).next.join(","), "1,0,0");
+  const mix = [
+    { kind: "V", v: 5, a: 0, b: 70 },
+    { kind: "R", v: 1000, a: 1, b: 10 },
+    { kind: "C", v: 1, a: 11, b: 71 },
+  ];
+  close(Math.round(breadNetwork(mix).parts[2].drop * 1000), 4966);
+  mix[2].kind = "E";
+  mix[2].v = 1.9;
+  close(breadNetwork(mix).parts[2].current, 3.1 / 1020);
+  mix[2].kind = "D";
+  mix[2].v = 0.7;
+  close(breadNetwork(mix).parts[2].current, 4.3 / 1005);
+  mix.push({ kind: "S", a: 12, b: 20, v: 1 });
+  assert.equal(breadNetwork(mix).node(20), breadNetwork(mix).node(10));
+  console.log(
+    "Studio AC, op-amp, FFT, logic, project and breadboard checks passed.",
+  );
+}
