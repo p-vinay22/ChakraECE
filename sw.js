@@ -1,5 +1,5 @@
 const prefix = "chakraece-pocket-";
-const version = prefix + "1.0.0";
+const version = prefix + "1.1.0";
 const resources = [
   "./",
   "./studio.js",

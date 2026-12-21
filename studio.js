@@ -237,6 +237,66 @@ function read10(data) {
     logic: validLogic10(data.logic),
   };
 }
+// Dominant-pole closed-loop response. Both resistive amplifiers have
+// noise gain 1 + Rf/R, even when the signed signal gain is -Rf/R.
+function amp11(mode, r, rf, gbw) {
+  if (mode !== 0 && mode !== 1) throw Error("Select a resistive amplifier.");
+  const pole = gbw / (1 + rf / r),
+    dc = mode === 0 ? -rf / r : 1 + rf / r;
+  return {
+    pole,
+    response: (f) => {
+      const x = f / pole,
+        a = dc / (1 + x * x);
+      return polar10(a, -x * a);
+    },
+  };
+}
+function wave11(response, vin, limit) {
+  const amplitude = response.gain * vin,
+    phase = (response.phase * Math.PI) / 180;
+  const rows = Array.from({ length: 401 }, (_, i) => {
+    const t = i / 200,
+      linear = amplitude * Math.sin(2 * Math.PI * t + phase);
+    return [
+      t,
+      vin * Math.sin(2 * Math.PI * t),
+      linear,
+      Math.min(limit, Math.max(-limit, linear)),
+    ];
+  });
+  return {
+    rows,
+    clipped: amplitude > limit,
+    peak: Math.min(limit, amplitude),
+    threshold: limit / response.gain,
+  };
+}
+function change11(board, id, value) {
+  return {
+    ...board,
+    parts: board.parts.map((p) => (p.id === id ? { ...p, value } : p)),
+  };
+}
+// Find half-power crossings relative to the maximum sampled gain inside this sweep.
+function edges11(data, calc) {
+  const target = Math.max(...data.map((p) => p.db)) - 10 * Math.log10(2),
+    edges = [];
+  for (let i = 1; i < data.length; i++) {
+    let a = data[i - 1],
+      b = data[i];
+    if (a.db >= target === b.db >= target) continue;
+    for (let k = 0; k < 24; k++) {
+      const f = Math.sqrt(a.f * b.f),
+        m = { f, ...calc(f) };
+      if (m.db >= target === a.db >= target) a = m;
+      else b = m;
+    }
+    edges.push(Math.sqrt(a.f * b.f));
+  }
+  return edges;
+}
+
 // Studio interface
 (() => {
   const panel = $("#studio"),
@@ -284,9 +344,10 @@ function read10(data) {
     '">' +
     s +
     "</text>";
-  function plot(values, unit, left, right, color = "#60efc1") {
-    let lo = Math.min(...values),
-      hi = Math.max(...values);
+  function plot(values, unit, left, right, color = "#60efc1", comparison) {
+    const combined = comparison ? values.concat(comparison) : values;
+    let lo = Math.min(...combined),
+      hi = Math.max(...combined);
     if (hi - lo < 1e-8) {
       hi += 1;
       lo -= 1;
@@ -321,7 +382,20 @@ function read10(data) {
               y(v).toFixed(2),
           )
           .join(" ") +
-        '"/><path class="cursor10" stroke="#ffcf71" stroke-dasharray="4 3" d="M0 14V130"/>',
+        '"/>' +
+        (comparison
+          ? '<polyline stroke="#ffb768" fill="none" stroke-width="1.7" stroke-dasharray="5 4" points="' +
+            comparison
+              .map(
+                (v, i) =>
+                  (56 + (252 * i) / (comparison.length - 1)).toFixed(2) +
+                  "," +
+                  y(v).toFixed(2),
+              )
+              .join(" ") +
+            '"/>'
+          : "") +
+        '<path class="cursor10" stroke="#ffcf71" stroke-dasharray="4 3" d="M0 14V130"/>',
     );
   }
   function inspect(n, fn, start) {
@@ -331,7 +405,7 @@ function read10(data) {
     range.oninput = () => {
       const i = +range.value;
       panel
-        .querySelectorAll(".cursor10")
+        .querySelectorAll("article:not(#wave11 article) .cursor10")
         .forEach((p) =>
           p.setAttribute(
             "transform",
@@ -365,9 +439,10 @@ function read10(data) {
   const cursor =
     '<output id="reading10"></output><input type="range" min="0" id="cursor10" aria-label="Measurement cursor">';
   function ac(op) {
-    const ids = board.parts.filter((p) => /^[RLC]/.test(p.id)).map((p) => p.id);
+    const passives = board.parts.filter((p) => /^[RLC]/.test(p.id)),
+      ids = passives.map((p) => p.id);
     const controls = op
-      ? menu("Ideal circuit", "amp10", [
+      ? menu("Circuit", "amp10", [
           "Inverting",
           "Non-inverting",
           "Integrator",
@@ -378,99 +453,242 @@ function read10(data) {
           field("C · nF", "c10", 10),
           field("Input peak · V", "vin10", 0.1),
         ) +
-        "<small>Ideal sine response, unlimited rails and bandwidth. R is the ground resistor in non-inverting mode.</small>"
+        menu("Amplifier model", "model11", [
+          "Ideal",
+          "Limited bandwidth & output",
+        ]) +
+        '<div id="limits11" hidden>' +
+        pair(
+          field("Gain bandwidth · MHz", "gb11", 1),
+          field("Output limit · ±V", "rail11", 5),
+        ) +
+        '<small>One dominant pole. Bode plots show the linear response. The waveform applies a hard output limit. Slew rate and loading are omitted.</small></div><small id="note11">R sets the ground leg in non-inverting mode. Integrator and differentiator use the ideal model only.</small>'
       : menu("Voltage across part · a to b", "part10", ids) +
-        "<small>Uses the Draw schematic with one unit AC voltage source. Select R for a series RC high-pass response or C for low-pass.</small>";
+        menu("Compare a component change", "vary11", [
+          "Original only",
+          ...passives.map(
+            (p) =>
+              p.id + " · " + eng(p.value, { R: "Ω", L: "H", C: "F" }[p.id[0]]),
+          ),
+        ]) +
+        '<div id="edit11" hidden></div><small>Uses a 1 V AC source. Comparisons leave your Draw schematic unchanged.</small>';
+    let exactF = op ? 1000 : 159.155,
+      position = 100,
+      lastPart;
     instrument(
       op ? "Op-amp response" : "Bode plot",
       controls +
         pair(
-          field("Start · Hz", "lo10", 10),
+          field("Start · Hz", "lo10", op ? 10 : 0.1),
           field("Stop · Hz", "hi10", 100000),
         ),
       (out) => {
-        const l = num("lo10"),
-          h = num("hi10");
-        if (h <= l) throw Error("Stop frequency must exceed start.");
         const mode = op ? +$("#amp10").value : 0;
+        let base,
+          other,
+          pole,
+          caption = "",
+          limit,
+          changed;
         if (op) {
           $("#rf10").disabled = mode >= 2;
           $("#c10").disabled = mode < 2;
+          $("#model11").disabled = mode >= 2;
+          if (mode >= 2) $("#model11").value = "0";
+          const practical = $("#model11").value === "1";
+          $("#limits11").hidden = !practical;
+          const r = num("r10") * 1000,
+            rf = mode < 2 ? num("rf10") * 1000 : 1,
+            c = mode >= 2 ? num("c10") * 1e-9 : 1;
+          base = (f) => op10(mode, r, rf, c, f);
+          if (practical) {
+            const amp = amp11(mode, r, rf, num("gb11") * 1e6);
+            pole = amp.pole;
+            other = amp.response;
+            limit = num("rail11");
+            caption = "Limited · " + eng(pole, "Hz") + " bandwidth";
+          }
+        } else {
+          const part = passives[+$("#vary11").value - 1];
+          $("#edit11").hidden = !part;
+          if (part && lastPart !== part) {
+            const [factor, unit] = {
+              C: [1e6, "µF"],
+              R: [1, "Ω"],
+              L: [1000, "mH"],
+            }[part.id[0]];
+            $("#edit11").innerHTML = field(
+              "Trial " + part.id + " · " + unit,
+              "trial11",
+              +(part.value * factor * 2).toPrecision(10),
+            );
+            $("#trial11").dataset.factor = factor;
+          }
+          lastPart = part;
+          const id = ids[+$("#part10").value];
+          base = transfer10(board, id);
+          if (part) {
+            changed = num("trial11") / Number($("#trial11").dataset.factor);
+            other = transfer10(change11(board, part.id, changed), id);
+            caption =
+              part.id +
+              " · " +
+              eng(changed, { R: "Ω", L: "H", C: "F" }[part.id[0]]);
+          }
         }
-        const calc = op
-          ? (f) =>
-              op10(
-                mode,
-                num("r10") * 1000,
-                mode < 2 ? num("rf10") * 1000 : 1,
-                mode >= 2 ? num("c10") * 1e-9 : 1,
-                f,
-              )
-          : transfer10(board, ids[+$("#part10").value]);
-        const data = Array.from({ length: 201 }, (_, i) => {
-          const f = l * (h / l) ** (i / 200);
-          return { f, ...calc(f) };
-        });
-        const chart = (key, u, col) =>
+        const l = num("lo10"),
+          h = num("hi10"),
+          peak = op ? num("vin10") : 1;
+        if (h <= l) throw Error("Stop frequency must exceed start.");
+        const sweep = (fn) =>
+          Array.from({ length: 201 }, (_, i) => {
+            const f = l * (h / l) ** (i / 200);
+            return { f, ...fn(f) };
+          });
+        const data = sweep(base),
+          trial = other ? sweep(other) : null;
+        const chart = (key, u) =>
           plot(
             data.map((p) => p[key]),
             u,
             eng(l, "Hz"),
             eng(h, "Hz"),
-            col,
+            "#60efc1",
+            trial?.map((p) => p[key]),
           );
-        const peak = op ? num("vin10") : 1;
-        out.innerHTML = card(
-          "Gain & phase",
-          "<small>201 points · logarithmic frequency · wrapped phase</small>" +
-            chart("db", "dB") +
-            chart("phase", "°", "#8bb6ff") +
-            cursor +
-            '<button id="csv10">Save CSV</button>',
-        );
+        const first = op ? "Ideal" : "Original";
+        const limits = (samples, fn) =>
+          edges11(samples, fn)
+            .map((f) => eng(f, "Hz"))
+            .join(", ") || "None in range";
+        const crossings = op
+          ? ""
+          : '<details id="edges11" open><summary>Half-power frequencies</summary><p>Original · ' +
+            limits(data, base) +
+            (other ? "<br>Trial · " + limits(trial, other) : "") +
+            "</p><small>3.01 dB below each curve’s highest sampled gain. Widen the sweep to include the passband. Narrow peaks may fall between samples.</small></details>";
+        const legend =
+          '<div class="legend11"><span>● ' +
+          first +
+          "</span>" +
+          (other ? "<span>● " + caption + "</span>" : "") +
+          "</div>";
+        out.innerHTML =
+          (limit ? '<div id="wave11"></div>' : "") +
+          card(
+            "Gain & phase",
+            legend +
+              "<small>201 points · log frequency · wrapped phase</small>" +
+              chart("db", "dB") +
+              chart("phase", "°") +
+              cursor +
+              crossings +
+              '<button id="csv10">Save Bode CSV</button>',
+          );
+        const reading = (p) =>
+          fmt(p.db) +
+          " dB · " +
+          fmt(p.phase) +
+          "° · " +
+          eng(peak * p.gain, "V") +
+          " peak";
         inspect(
-          data.length,
+          201,
           (i) => {
-            const p = data[i];
+            position = i;
             return (
-              eng(p.f, "Hz") +
+              eng(data[i].f, "Hz") +
               " · " +
-              fmt(p.db) +
-              " dB · " +
-              fmt(p.phase) +
-              "° · " +
-              eng(p.gain * peak, "V") +
-              " peak"
+              reading(data[i]) +
+              (other
+                ? "\n" + (op ? "Limited" : "Trial") + " · " + reading(trial[i])
+                : "")
             );
           },
-          100,
+          position,
         );
-        const exact = document.createElement("div");
-        exact.innerHTML =
-          field("Check exact frequency · Hz", "exact10", 159.155) +
-          '<output id="exactout"></output>';
-        out.querySelector("article").append(exact);
+        const box = document.createElement("div");
+        box.innerHTML =
+          field(
+            limit ? "Sine frequency · Hz" : "Check exact frequency · Hz",
+            "exact10",
+            exactF,
+          ) + '<output id="exactout"></output>';
+        if (limit)
+          $("#wave11").innerHTML = card(
+            "Output waveform",
+            '<div id="osc11"></div>',
+          );
+        if (limit) $("#osc11").before(box);
+        else out.querySelector("article").append(box);
         $("#exact10").oninput = () => {
           try {
-            const p = calc(num("exact10"));
+            exactF = num("exact10");
+            const q = other?.(exactF);
             $("#exactout").textContent =
-              fmt(p.db) +
-              " dB · " +
-              fmt(p.phase) +
-              "° · " +
-              eng(peak * p.gain, "V") +
-              " peak";
+              first +
+              " · " +
+              reading(base(exactF)) +
+              (q
+                ? "\n" + (op ? "Before clipping" : "Trial") + " · " + reading(q)
+                : "");
+            if (limit) {
+              const w = wave11(q, peak, limit);
+              $("#osc11").innerHTML =
+                '<div class="legend11"><span>● Output</span><span>● Linear prediction</span></div>' +
+                plot(
+                  w.rows.map((r) => r[3]),
+                  "V",
+                  "0 s",
+                  eng(2 / exactF, "s"),
+                  "#60efc1",
+                  w.rows.map((r) => r[2]),
+                ) +
+                '<output id="clip11" class="' +
+                (w.clipped ? "error10" : "") +
+                '">' +
+                (w.clipped ? "Clipping" : "Within limits") +
+                " · " +
+                eng(w.peak, "V") +
+                " peak</output><small>Clipping begins above " +
+                eng(w.threshold, "V") +
+                " input peak at this frequency.</small><br><button id='wavecsv11'>Save waveform CSV</button>";
+              const f = exactF;
+              $("#wavecsv11").onclick = () =>
+                downloadLab(
+                  "waveform.csv",
+                  "time_s,input_V,linear_V,output_V\n" +
+                    w.rows
+                      .map(([t, ...rest]) => [t / f, ...rest].join(","))
+                      .join("\n"),
+                );
+            }
           } catch (e) {
             $("#exactout").textContent = e.message;
+            if (limit) $("#osc11").replaceChildren();
           }
         };
         $("#exact10").oninput();
         $("#csv10").onclick = () =>
           downloadLab(
             "bode.csv",
-            "Hz,gain,dB,phase_deg\n" +
+            "Hz,gain,dB,phase_deg" +
+              (other
+                ? ",comparison_gain,comparison_dB,comparison_phase_deg"
+                : "") +
+              "\n" +
               data
-                .map((p) => [p.f, p.gain, p.db, p.phase].join(","))
+                .map((p, i) =>
+                  [
+                    p.f,
+                    p.gain,
+                    p.db,
+                    p.phase,
+                    ...(other
+                      ? [trial[i].gain, trial[i].db, trial[i].phase]
+                      : []),
+                  ].join(","),
+                )
                 .join("\n"),
           );
       },

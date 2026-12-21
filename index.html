@@ -825,6 +825,30 @@
     #studioTabs button:focus-visible {
       outline: 2px solid white;
     }
+    #studio .legend11 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-size: 14px;
+      margin: 10px 0;
+      color: var(--mint);
+    }
+    #studio .legend11 span + span {
+      color: #ffb768;
+    }
+    #studio output {
+      white-space: pre-line;
+    }
+    #wave11 .cursor10 {
+      display: none;
+    }
+    #edges11 {
+      margin: 12px 0;
+    }
+    #edges11 summary {
+      cursor: pointer;
+      color: #bcd8ff;
+    }
   </style>
   <main>
     <header>
@@ -839,7 +863,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v1.0</small>
+      ><small>Pocket lab · v1.1</small>
     </header>
     <div id="finder">
       <input
@@ -4369,7 +4393,7 @@ plot(f,gain)`,
       let html =
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
         escape(title) +
-        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.0 · " +
+        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.1 · " +
         escape(new Date().toLocaleString()) +
         "</small><h1>" +
         escape(title) +

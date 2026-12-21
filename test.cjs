@@ -408,3 +408,32 @@ console.log("Breadboard isolation and jumper checks passed");
     "Studio AC, op-amp, FFT, logic, project and breadboard checks passed.",
   );
 }
+{
+  const extra = require("node:fs")
+    .readFileSync("studio.js", "utf8")
+    .split("// Studio interface")[0];
+  const { amp11, wave11, edges11, change11 } =
+    require("node:vm").runInNewContext(
+      src + "\n" + extra + ";({amp11,wave11,edges11,change11})",
+    );
+  for (const mode of [0, 1]) {
+    const a = amp11(mode, 10000, 100000, 1e6);
+    close(a.pole, 1e6 / 11);
+    const p = a.response(a.pole);
+    close(p.gain, (10 + mode) / Math.sqrt(2));
+    close(p.phase, mode ? -45 : 135);
+    const w = wave11(p, 1, 5);
+    assert.ok(w.clipped);
+    close(Math.min(...w.rows.map((r) => r[3])), -5);
+    close(Math.max(...w.rows.map((r) => r[3])), 5);
+    assert.ok(!wave11(p, 0.1, 5).clipped);
+    const samples = [0, 1e4, 1e5, 1e6].map((f) => ({ f, ...a.response(f) }));
+    assert.ok(Math.abs(edges11(samples, a.response)[0] - a.pole) < 0.01);
+  }
+  const a = { parts: [{ id: "C1", value: 1e-6 }] };
+  close(change11(a, "C1", 2e-6).parts[0].value, 2e-6);
+  close(a.parts[0].value, 1e-6);
+  console.log(
+    "Amplifier pole, phase, clipping, half-power and component comparison checks passed.",
+  );
+}

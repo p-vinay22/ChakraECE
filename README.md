@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.0 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.1 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -112,7 +112,7 @@ In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), tap **Rectify** and sele
 [Open Draw](https://p-vinay22.github.io/ChakraECE/#draw) and select a workspace above the circuit.
 
 - **AC sweep** solves a linear RLC schematic with one V or F source normalized to 1 V. Try RC charge, select C1 and check 159.155 Hz for −3.01 dB and −45°. Choose R1 for the high-pass response. The sweep uses 201 log-spaced frequencies with wrapped phase. Save CSV to compare designs.
-- **Op-amp** models four ideal sine responses. Inverting and non-inverting circuits use R and Rf. Integrator and differentiator use R and C. This separate analysis assumes unlimited rails and bandwidth.
+- **Op-amp** models four ideal sine responses. Inverting and non-inverting circuits use R and Rf. Integrator and differentiator use R and C. The ideal setting assumes unlimited rails and bandwidth. See the 1.1 section for the limited model.
 - **FFT** uses transient voltage or current samples from Draw. Try Rectify and compare F1 voltage with D1 current. Rectangular and Hann windows use coherent gain correction. Zero padding increases bin density. Record length determines actual resolving power.
 - **Digital** connects up to eight blocks to A, B or previous outputs. Tap Clock to sample all flip-flops and enabled four-bit counters together. Downstream gates read counter bit zero. This is an ideal logic model without propagation delays.
 - **Lab guide** has seven formula-based worksheets. Predict the first result, record a trial, vary one input and save all trials to CSV before leaving the worksheet. Values are calculated independently of Draw.
@@ -120,3 +120,10 @@ In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), tap **Rectify** and sele
 - **Saved projects** includes digital state. Export JSON from Draw to share all three circuits. Import validates data before asking to replace working drafts. Save a named copy before importing. Instrument settings and lab trials are temporary.
 
 Serve the complete repository including studio.js. After changing cached resources, update the version in sw.js.
+
+## Filter comparison and amplifier limits · 1.1
+
+1. In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), load **RC charge**. Open **AC sweep**, select C1 as the probe and choose C1 under **Compare a component change**. The default 2 µF trial moves the original 1 µF cutoff from about 159.2 Hz to 79.58 Hz. Edit the trial value to test other choices. The original schematic is preserved.
+2. The two curves share axes and a cursor. CSV export includes both sets of gain and phase values. Half-power crossings are relative to each curve’s highest sampled gain in the selected range. Include the passband and zoom in on narrow peaks for a useful estimate.
+3. Open **Op-amp**, select **Limited bandwidth & output**, and set the input peak to 1 V. With the default inverting amplifier, the output clips at ±5 V for a 1 kHz sine. Change the sine frequency to 1 MHz to see the linear gain fall below unity. Save the two-cycle waveform CSV for the input, linear prediction and limited output.
+4. The resistive amplifier model has a single closed-loop pole at GBW / (1 + Rf/R). Clipping is applied only to the output waveform. The Bode plots describe linear response. Slew rate, saturation recovery, loading and device-specific behaviour are omitted. Integrator and differentiator modes remain ideal. Trial settings are temporary.

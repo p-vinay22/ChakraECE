@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.0
+
+Compare one R, L or C change on shared Bode axes, estimate half-power crossings, and export paired sweeps. Explore bandwidth and clipping in resistive op-amp circuits with downloadable sine waveforms.
+
 ## 1.0.0
 
 Added schematic AC sweeps with Bode plots, ideal op-amp analysis, FFT of scope signals, a clocked digital editor, expanded breadboard parts, seven guided labs, project exchange and mobile workspace tabs. Existing 0.9 projects remain readable.
