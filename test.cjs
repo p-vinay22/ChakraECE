@@ -234,3 +234,43 @@ drawing.parts.push({ id: "R3", value: 1000 });
 drawing.wires.push({ a: "R3a", b: "R2a" }, { a: "R3b", b: "R2b" });
 close(buildNetwork(drawing).parts[2].drop, 5 / 3);
 console.log("Schematic connectivity and branch tests passed");
+function series7(type, steps) {
+  const parts = [
+    { id: "V1", value: 5 },
+    { id: "R1", value: type === "rc" ? 1000 : 10 },
+  ];
+  if (type !== "rc") parts.push({ id: "L1", value: 0.01 });
+  if (type !== "rl") parts.push({ id: "C1", value: 1e-6 });
+  const wires = parts.map((p, i) => ({
+    a: i ? p.id + "b" : "V1a",
+    b: i === parts.length - 1 ? "V1b" : parts[i + 1].id + "a",
+  }));
+  return buildNetwork({
+    parts,
+    wires,
+    ground: "V1b",
+    ms: type === "rlc" ? 3 : 5,
+    steps,
+  });
+}
+for (const type of ["rc", "rl", "rlc"]) {
+  const ref =
+    type === "rlc"
+      ? 5 * (1 + Math.exp((-Math.PI * 500) / Math.sqrt(1e8 - 500 ** 2)))
+      : (type === "rl" ? 0.5 : 5) * (1 - Math.exp(-1));
+  const errors = [1000, 4000].map((n) => {
+    const solution = series7(type, n),
+      p = solution.parts.at(-1);
+    const measured =
+      type === "rlc"
+        ? Math.max(...p.voltage)
+        : type === "rc"
+          ? p.voltage[n / 5 - 1]
+          : p.amps[n / 5 - 1];
+    console.log(type, n, measured, "expected", ref);
+    return Math.abs(ref - measured) / ref;
+  });
+  assert.ok(
+    errors[1] < errors[0] && errors[1] < (type === "rlc" ? 0.01 : 0.001),
+  );
+}

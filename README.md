@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.6 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.7 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -79,4 +79,12 @@ Open Draw for a working 5 V example. Tap R2, enter 2000 Ω and apply the change.
 - Choose Ground and tap a terminal. Valid circuits update automatically. Tap Simulate to check the circuit. Tap a wire to remove it. Undo keeps up to 60 prior edits in the current session.
 - The browser stores the latest drawing locally when possible. Export the generated .cir netlist to preserve connections and values. It does not contain coordinates.
 
-Supports up to 12 ideal resistors and independent DC sources combined. The editor flags open pins and bypassed components. It does not simulate AC, transients or semiconductors.
+Supports up to 12 ideal R, L, C and independent source components combined. The netlist-only DC tool remains limited to R, V and I.
+
+## Step response in Draw
+
+[Open the editor](https://p-vinay22.github.io/ChakraECE/#draw) and tap RC charge, RL rise or RLC ring. Use Undo to restore your previous drawing. Adding C or L automatically starts a time sweep. Enter capacitance in µF and inductance in mH. The exported electrical netlist uses SI values.
+
+Select a component and voltage or current. Drag the cursor to inspect samples, zoom around it or export CSV. Time is in milliseconds. The diagram reports the final sample, which need not be steady state.
+
+All sources switch on together at zero. Capacitors start uncharged and inductor currents start at zero. The solver uses backward Euler for the first sample, then BDF2 with a constant step. Check convergence by repeating with 4000 steps or shortening the time span. Ideal discontinuities can produce step-size-dependent spikes. No nonlinear devices or parasitics are modeled.

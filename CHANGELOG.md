@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.7.0
+
+Added capacitor and inductor editing, zero-state step response, RC/RL/RLC examples, branch waveform inspection, CSV export and analytical regression tests.
+
 ## 0.6.0
 
 Added a touch schematic editor with terminal wiring, DC measurements, component editing, local draft recovery, undo and netlist export.
