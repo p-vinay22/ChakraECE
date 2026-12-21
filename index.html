@@ -321,6 +321,27 @@
       padding: 8px;
     }
 
+    #vlsiEntry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border: 1px solid #615496;
+      background: linear-gradient(115deg, #2d2557, #142544);
+      color: #eeeaff;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 14px;
+    }
+    #vlsiEntry small {
+      display: block;
+      color: #cac7ec;
+    }
+    #vlsiEntry span:last-child {
+      margin-left: auto;
+      font-size: 24px;
+    }
     #finder {
       margin-top: 15px;
     }
@@ -863,8 +884,26 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v1.1</small>
+      ><small>Pocket lab · v1.2</small>
     </header>
+    <a id="vlsiEntry" href="./vlsi.html"
+      ><svg
+        width="30"
+        height="30"
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <rect x="6" y="6" width="20" height="20" rx="4" />
+        <path
+          d="M11 1v5m5-5v5m5-5v5M11 26v5m5-5v5m5-5v5M1 11h5m-5 5h5m-5 5h5m20-10h5m-5 5h5m-5 5h5"
+        />
+        <rect x="12" y="12" width="8" height="8" /></svg
+      ><span>VLSI Tools<small>Devices · CMOS · Power</small></span
+      ><span aria-hidden="true">→</span></a
+    >
     <div id="finder">
       <input
         type="search"
@@ -4393,7 +4432,7 @@ plot(f,gain)`,
       let html =
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
         escape(title) +
-        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.1 · " +
+        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 1.2 · " +
         escape(new Date().toLocaleString()) +
         "</small><h1>" +
         escape(title) +

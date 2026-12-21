@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.0
+
+Added a separate offline VLSI Tools page with six device workspaces, pinned comparisons, graph cursors, PNG and CSV downloads, and numerical checks.
+
 ## 1.1.0
 
 Compare one R, L or C change on shared Bode axes, estimate half-power crossings, and export paired sweeps. Explore bandwidth and clipping in resistive op-amp circuits with downloadable sine waveforms.

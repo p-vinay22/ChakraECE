@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.1 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 1.2 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -127,3 +127,16 @@ Serve the complete repository including studio.js. After changing cached resourc
 2. The two curves share axes and a cursor. CSV export includes both sets of gain and phase values. Half-power crossings are relative to each curve’s highest sampled gain in the selected range. Include the passband and zoom in on narrow peaks for a useful estimate.
 3. Open **Op-amp**, select **Limited bandwidth & output**, and set the input peak to 1 V. With the default inverting amplifier, the output clips at ±5 V for a 1 kHz sine. Change the sine frequency to 1 MHz to see the linear gain fall below unity. Save the two-cycle waveform CSV for the input, linear prediction and limited output.
 4. The resistive amplifier model has a single closed-loop pole at GBW / (1 + Rf/R). Clipping is applied only to the output waveform. The Bode plots describe linear response. Slew rate, saturation recovery, loading and device-specific behaviour are omitted. Integrator and differentiator modes remain ideal. Trial settings are temporary.
+
+## [VLSI Tools](https://p-vinay22.github.io/ChakraECE/vlsi.html) · 1.2
+
+Tap **VLSI Tools** below the main header for a separate device lab. Pick a tile, move the graph cursor or tap a trace, and use **Adjust** to change parameters. The top-left link returns to the tool menu. Settings stay in memory while moving between tiles. Use PNG and CSV to keep results before reloading.
+
+- **MOSFET** sweeps gate or drain bias for NMOS or PMOS. Pin a curve and double the width to see current double at the same bias. PMOS uses positive magnitudes.
+- **CMOS inverter** solves for equal pull-up and pull-down currents. Compare the switching voltage and approximate noise margins. At the default sizing and 1.8 V supply, the crossover is 0.9 V.
+- **BJT** explores NPN base and collector characteristics at 300 K. The collector knee is an empirical approximation.
+- **Silicon** compares intrinsic, N-type and P-type carrier concentrations versus temperature. CSV values use the plotted log base 10 scale.
+- **CMOS power** estimates load switching and leakage power. With 50 fF, 1.8 V, 100 MHz, activity 0.2 and 10 nA leakage, total power is 3.258 µW.
+- **Process corners** overlays TT, FF and SS inverter curves and compares drive currents. The mobility and threshold changes are illustrative.
+
+Pinning is available for MOSFET, CMOS and BJT sweeps. Changing the axes or supply clears the baseline. The lab uses simplified long-channel equations, full ionization for silicon and estimated leakage. It includes no foundry PDK, SPICE calibration or layout parasitics. See each tool’s equations for assumptions. Serve vlsi.html and vlsi.js alongside the main app.

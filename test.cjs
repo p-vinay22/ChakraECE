@@ -437,3 +437,55 @@ console.log("Breadboard isolation and jumper checks passed");
     "Amplifier pole, phase, clipping, half-power and component comparison checks passed.",
   );
 }
+{
+  const code = require("node:fs").readFileSync("vlsi.js", "utf8");
+  const { mos12, vtc12, power12, carriers12, npn12, model12 } =
+    require("node:vm").runInNewContext(
+      code + "\n;({mos12,vtc12,power12,carriers12,npn12,model12})",
+    );
+  const p = {
+    wn: 1,
+    wp: 2.25,
+    l: 0.18,
+    ox: 4,
+    vn: 0.45,
+    vp: 0.45,
+    temp: 300,
+    vdd: 1.8,
+    process: 0,
+  };
+  const n = mos12(p, 1.2, 1.8);
+  close(
+    n.id,
+    ((((0.045 * 3.9 * 8.8541878128e-12) / 4e-9 / 0.18) * 0.75 ** 2) / 2) *
+      1.072,
+  );
+  assert.equal(mos12(p, 0.4, 1).id, 0);
+  assert.equal(mos12(p, 1.2, 0.1).region, "Linear");
+  close(n.id, mos12(p, 1.2, 1.8, true).id);
+  assert.ok(
+    mos12(p, 1.2, 1.8, false, 1).id > n.id &&
+      n.id > mos12(p, 1.2, 1.8, false, 2).id,
+  );
+  const inverter = vtc12(p);
+  close(inverter.vm, 0.9);
+  close(inverter.nml, inverter.nmh);
+  assert.ok(inverter.nmh > 0 && inverter.nmh < 0.9);
+  assert.ok(vtc12({ ...p, wp: 4 }).vm > 0.9);
+  assert.throws(() => vtc12({ ...p, vdd: 0.75 }));
+  for (const T of [250, 300, 450])
+    for (const d of [-1e15, 0, 1e15]) {
+      const r = carriers12(T, d);
+      close((r.n * r.p) / r.ni ** 2, 1);
+      close((r.n - r.p - d) / 1e15, 0);
+    }
+  close(carriers12(300, 0).ni, 1e10);
+  const pow = power12({ cap: 50, activity: 0.2, vdd: 1.8, leak: 10 }, 100);
+  close(pow.dyn * 1e6, 3.24);
+  close(pow.stat * 1e9, 18);
+  const bjt = npn12({ is: 1, beta: 100, early: 100 }, 0.65, 5);
+  close(bjt.ic / bjt.ib, 105);
+  console.log(
+    "VLSI device, corner, noise margin, carrier and power checks passed.",
+  );
+}
