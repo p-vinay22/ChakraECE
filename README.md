@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.5 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.6 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -69,3 +69,14 @@ Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the an
 [Signal blocks](https://p-vinay22.github.io/ChakraECE/#blocks) supports up to 12 feed-forward blocks. Choose inputs from earlier blocks. Select an output to inspect its waveform and spectrum or download sample pairs. Models remain in memory until reload. Feedback loops and continuous-time solvers are unsupported.
 
 [DC circuits](https://p-vinay22.github.io/ChakraECE/#circuit) solves linear resistor networks by modified nodal analysis, with independent voltage and current sources. Ground is node 0. The solver handles up to 32 unknowns. It accepts a limited SPICE-style syntax and does not run a full SPICE engine.
+
+## [Visual DC circuit editor](https://p-vinay22.github.io/ChakraECE/#draw)
+
+Open Draw for a working 5 V example. Tap R2, enter 2000 Ω and apply the change. The output rises from 2.5 V to about 3.33 V.
+
+- Select New, choose a component, then tap the grid. Drag a symbol to reposition it. Tap the body to rotate, edit or delete.
+- Tap a terminal and another terminal to connect. Optional taps on empty space add bends. Branch from a terminal. Crossings do not form junctions.
+- Choose Ground and tap a terminal. Valid circuits update automatically. Tap Simulate to check the circuit. Tap a wire to remove it. Undo keeps up to 60 prior edits in the current session.
+- The browser stores the latest drawing locally when possible. Export the generated .cir netlist to preserve connections and values. It does not contain coordinates.
+
+Supports up to 12 ideal resistors and independent DC sources combined. The editor flags open pins and bypassed components. It does not simulate AC, transients or semiconductors.

@@ -511,6 +511,90 @@
     #blocks5 button:disabled {
       opacity: 0.45;
     }
+    nav button:nth-child(17) {
+      grid-row: 1;
+      grid-column: 2;
+      border-color: var(--mint);
+    }
+    #schematic article {
+      padding: 10px;
+    }
+    #schematic button {
+      padding: 10px 7px;
+      font-size: 14px;
+    }
+    #schematic button:disabled {
+      opacity: 0.45;
+    }
+    #schematic .tools6 {
+      display: flex;
+      gap: 4px;
+    }
+    .tools6 button {
+      flex: 1;
+    }
+    #schematic #run6 {
+      background: var(--mint);
+      color: #061d26;
+      flex: 1.6;
+    }
+    #canvas6 {
+      display: block;
+      touch-action: none;
+      user-select: none;
+      width: 100%;
+      background: #071424;
+      border-radius: 12px;
+      margin: 5px 0 10px;
+    }
+    #canvas6 text {
+      font: 600 13px system-ui;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #071424;
+      stroke-width: 3;
+    }
+    #canvas6 [data-pin],
+    #canvas6 [data-body],
+    #canvas6 [data-wire] {
+      cursor: pointer;
+    }
+    #tip6 {
+      padding: 9px 3px;
+      font-size: 14px;
+      color: #ffd48c;
+      min-height: 48px;
+    }
+    #edit6 {
+      padding-top: 10px;
+    }
+    #edit6 .row {
+      margin: 8px 0;
+    }
+    #val6 {
+      flex: 1;
+    }
+    #store6 {
+      display: block;
+      margin-top: 9px;
+    }
+    #out6 {
+      white-space: pre-line;
+      line-height: 1.8;
+      margin-top: 14px;
+    }
+    #text6 {
+      overflow: auto;
+    }
+    @media (max-width: 380px) {
+      #schematic .tools6 button {
+        font-size: 12px;
+        padding: 11px 2px;
+      }
+      #schematic h1 {
+        font-size: 22px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -525,7 +609,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.5</small>
+      ><small>Pocket lab · v0.6</small>
     </header>
     <div id="finder">
       <input
@@ -716,6 +800,79 @@ R3 out 0 2k</textarea
             >Negative power means the branch delivers energy. Linear DC only. No
             reactive components, transient analysis or transistor models.</small
           >
+        </aside>
+      </div>
+    </section>
+    <section id="schematic" hidden>
+      <div class="row">
+        <h1>Circuit editor</h1>
+        <button id="new6">New</button>
+      </div>
+      <p>Tap two gold terminals to wire them. Drag a symbol to move it.</p>
+      <div class="labgrid">
+        <article>
+          <div class="tools6" id="palette6">
+            <button data-tool="R">Resistor</button
+            ><button data-tool="V">Voltage</button
+            ><button data-tool="I">Current</button
+            ><button data-tool="G">Ground</button>
+          </div>
+          <div id="tip6" role="status"></div>
+          <svg
+            id="canvas6"
+            viewBox="0 0 360 400"
+            aria-label="DC circuit drawing grid"
+          ></svg>
+          <div class="tools6">
+            <button id="undo6">Undo</button><button id="cancel6">Cancel</button
+            ><button id="run6">Simulate</button>
+          </div>
+          <div id="edit6" hidden>
+            <div class="row">
+              <label id="unit6" for="val6"></label
+              ><input type="number" id="val6" step="any" /><button id="apply6">
+                Apply
+              </button>
+            </div>
+            <div class="row">
+              <button id="turn6">Rotate</button
+              ><button id="remove6">Delete</button>
+            </div>
+          </div>
+          <small id="store6"></small>
+        </article>
+        <aside>
+          <div class="row">
+            <em>DC results</em><button id="demo6">Load example</button>
+          </div>
+          <div id="out6" aria-live="polite"></div>
+          <details>
+            <summary>Generated netlist</summary>
+            <pre id="text6"></pre>
+            <button id="copy6">Export .cir ↓</button>
+          </details>
+          <details open>
+            <summary>How to build a circuit</summary>
+            <p>
+              Start with New. Select a part and tap the grid. Tap its body to
+              edit, rotate or delete it. Enter values in Ω, V or A. For 1 kΩ
+              enter 1000.
+            </p>
+            <p>
+              Tap a terminal, then another terminal. Tap blank points between
+              them for bends. Reuse a terminal to branch. Crossing lines do not
+              connect. Tap a wire to remove it.
+            </p>
+            <p>
+              Set Ground on one terminal. Blue labels show node voltages.
+              Current is positive from the marked dot or + terminal toward the
+              other end. Negative power indicates a source delivering energy.
+            </p>
+            <small
+              >Ideal DC components only. Up to 12 parts. The .cir file contains
+              electrical connections, not drawing positions.</small
+            >
+          </details>
         </aside>
       </div>
     </section>
@@ -1351,6 +1508,50 @@ R3 out 0 2k</textarea
         signals.push(y);
       }
       return { x, signals };
+    }
+    // Connectivity is explicit. Crossing wires and bends never create junctions.
+    function buildNetwork(board) {
+      const pins = new Map(),
+        connected = new Set();
+      for (const p of board.parts)
+        for (const suffix of ["a", "b"]) pins.set(p.id + suffix, p.id + suffix);
+      if (!pins.size)
+        throw Error("Choose a component above, then tap the grid to place it.");
+      const root = (pin) => {
+        while (pins.get(pin) !== pin) pin = pins.get(pin);
+        return pin;
+      };
+      for (const { a, b } of board.wires) {
+        if (!pins.has(a) || !pins.has(b)) throw Error("Missing wire endpoint.");
+        pins.set(root(a), root(b));
+        connected.add(a);
+        connected.add(b);
+      }
+      if (!pins.has(board.ground))
+        throw Error("Choose Ground and tap a terminal to set 0 V.");
+      for (const pin of pins.keys())
+        if (!connected.has(pin))
+          throw Error("Connect the open terminal on " + pin.slice(0, -1) + ".");
+      const labels = new Map([[root(board.ground), "0"]]),
+        nodes = new Map();
+      for (const pin of pins.keys()) {
+        const group = root(pin);
+        if (!labels.has(group)) labels.set(group, "N" + labels.size);
+        nodes.set(pin, labels.get(group));
+      }
+      const source = board.parts
+        .map((p) => {
+          const a = nodes.get(p.id + "a"),
+            b = nodes.get(p.id + "b");
+          if (a === b)
+            throw Error(
+              p.id + " is bypassed. Check the wires joining its terminals.",
+            );
+          return [p.id, a, b, p.value].join(" ");
+        })
+        .join("\n");
+      const solution = dcSolve(source);
+      return { ...solution, nodes, source };
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -2390,6 +2591,364 @@ plot(f,gain)`,
     }
     $("#net5").oninput = solveDC;
     $("#dc5").onclick = solveDC;
+    labs.push(["Draw", "Circuit editor", "", "", []]);
+    const canvas6 = $("#canvas6"),
+      key6 = "chakraece.schematic.1";
+    function demoBoard() {
+      return {
+        parts: [
+          { id: "V1", x: 60, y: 200, r: 1, value: 5 },
+          { id: "R1", x: 180, y: 80, r: 0, value: 1000 },
+          { id: "R2", x: 280, y: 200, r: 1, value: 1000 },
+        ],
+        wires: [
+          { a: "V1a", b: "R1a", via: [[60, 80]] },
+          { a: "R1b", b: "R2a", via: [[280, 80]] },
+          {
+            a: "R2b",
+            b: "V1b",
+            via: [
+              [280, 320],
+              [60, 320],
+            ],
+          },
+        ],
+        ground: "V1b",
+      };
+    }
+    let board = demoBoard(),
+      mode = "",
+      chosen = "",
+      startPin = "",
+      bends = [],
+      drag = null,
+      answer = null;
+    const history6 = [];
+    const current6 = () => board.parts.find((p) => p.id === chosen);
+    function checkpoint() {
+      history6.push(JSON.stringify(board));
+      if (history6.length > 60) history6.shift();
+    }
+    function clearTool() {
+      mode = chosen = startPin = "";
+      bends = [];
+    }
+    function coords(p, end) {
+      const d = end === "a" ? -60 : 60;
+      return [p.x + [d, 0, -d, 0][p.r], p.y + [0, d, 0, -d][p.r]];
+    }
+    function fit(p) {
+      const w = p.r % 2 ? 40 : 80,
+        h = p.r % 2 ? 80 : 40;
+      p.x = Math.min(360 - w, Math.max(w, p.x));
+      p.y = Math.min(400 - h, Math.max(h, p.y));
+      return board.parts.every(
+        (q) =>
+          q.id === p.id ||
+          Math.abs(p.x - q.x) >= w + (q.r % 2 ? 40 : 80) ||
+          Math.abs(p.y - q.y) >= h + (q.r % 2 ? 80 : 40),
+      );
+    }
+    const units6 = { R: "Ω", I: "A", V: "V" };
+    function paint6() {
+      const points = new Map();
+      for (const p of board.parts)
+        for (const end of ["a", "b"]) points.set(p.id + end, coords(p, end));
+      let svg =
+        '<defs><pattern id="dots6" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.1" fill="#36516f"/></pattern></defs><rect x="10" y="10" width="340" height="380" fill="url(#dots6)"/>';
+      board.wires.forEach(({ a, b, via }, i) => {
+        const path = [points.get(a), ...via, points.get(b)].join(" ");
+        svg += `<polyline fill="none" stroke="#5ef1c4" stroke-width="3" points="${path}"/><polyline data-wire="${i}" fill="none" stroke="transparent" stroke-width="21" points="${path}"/>`;
+      });
+      if (startPin)
+        svg += `<polyline fill="none" stroke="#ffd48c" stroke-width="3" stroke-dasharray="6 4" points="${[points.get(startPin), ...bends].join(" ")}"/>`;
+      const label = (x, y, t, c = "#e3efff") =>
+        `<text x="${Math.min(322, Math.max(38, x))}" y="${y}" text-anchor="middle" fill="${c}">${t}</text>`;
+      const seen = new Set();
+      for (const p of board.parts) {
+        const { id, x, y, r, value } = p,
+          type = id[0],
+          vertical = r % 2;
+        const glyph =
+          type === "R"
+            ? '<path d="M-24 0l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9"/>'
+            : '<circle r="24"/><path d="' +
+              (type === "V"
+                ? "M-16 0h11m-5.5 -5.5v11M6 0h10"
+                : "M-14 0H14M5 -8L14 0L5 8") +
+              '"/>';
+        svg += `<g data-body="${id}" transform="translate(${x} ${y}) rotate(${r * 90})" stroke="${chosen === id ? "#ffc577" : "#dcf4ff"}" stroke-width="2.6" fill="#071424"><rect x="-39" y="-22" width="78" height="44" fill="transparent" stroke="none"/><path d="M-60 0H-24M24 0H60"/>${glyph}<circle cx="-33" cy="0" r="2.5" fill="white"/></g>`;
+        const tx = vertical ? x + (x > 200 ? -53 : 53) : x;
+        svg += label(
+          tx,
+          y + (vertical ? -5 : -23),
+          id + " " + eng(value, units6[type]),
+        );
+        if (answer)
+          svg += label(
+            tx,
+            y + (vertical ? 14 : 34),
+            eng(answer.parts.find((q) => q.id === id).current, "A"),
+            "#5ef1c4",
+          );
+      }
+      for (const [pin, [x, y]] of points) {
+        svg += `<circle cx="${x}" cy="${y}" r="${startPin === pin ? 11 : 6}" fill="#ffc577" stroke="#071424" stroke-width="2"/><circle data-pin="${pin}" cx="${x}" cy="${y}" r="19" fill="transparent"/>`;
+        if (pin === board.ground)
+          svg += label(x, y + (y > 360 ? -10 : 18), "⏚ 0 V", "#8ed6ff");
+        if (answer) {
+          const node = answer.nodes.get(pin);
+          if (node !== "0" && !seen.has(node)) {
+            svg += label(
+              x,
+              y - 10,
+              eng(answer.volts.get(node), "V"),
+              "#8ed6ff",
+            );
+            seen.add(node);
+          }
+        }
+      }
+      canvas6.innerHTML = svg;
+    }
+    function refresh6(message = "") {
+      answer = null;
+      try {
+        answer = buildNetwork(board);
+      } catch (e) {
+        $("#out6").textContent = e.message;
+      }
+      if (answer)
+        $("#out6").textContent =
+          Array.from(answer.volts, ([k, v]) => (k === "0" ? "Ground" : k) + " = " + eng(v, "V")).join(
+            "   ·   ",
+          ) +
+          "\n\n" +
+          answer.parts
+            .map(
+              (p) =>
+                p.id +
+                "   " +
+                p.a +
+                " → " +
+                p.b +
+                "\n" +
+                eng(p.current, "A") +
+                "   ·   " +
+                eng(p.watts, "W"),
+            )
+            .join("\n\n");
+      $("#text6").textContent = answer?.source || "Complete the circuit first.";
+      $("#copy6").disabled = !answer;
+      $("#tip6").textContent =
+        message ||
+        (startPin
+          ? "Tap another terminal or tap the grid to bend the wire."
+          : mode === "G"
+            ? "Tap the terminal to use as ground."
+            : mode
+              ? "Tap an empty grid point to place the part."
+              : chosen
+                ? "Edit the selected part below the grid."
+                : "Tap a gold terminal to wire or a symbol to edit.");
+      $("#undo6").disabled = !history6.length;
+      $("#edit6").hidden = !chosen;
+      for (const btn of document.querySelectorAll("[data-tool]"))
+        btn.setAttribute("aria-pressed", btn.dataset.tool === mode);
+      const p = current6();
+      if (p) {
+        $("#val6").value = p.value;
+        $("#unit6").textContent = p.id + " (" + units6[p.id[0]] + ")";
+      }
+      try {
+        localStorage.setItem(key6, JSON.stringify(board));
+        $("#store6").textContent = "Drawing saved on this device";
+      } catch {
+        $("#store6").textContent = "Drawing stays in this tab only";
+      }
+      paint6();
+    }
+    function grid(e) {
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        canvas6.getScreenCTM().inverse(),
+      );
+      return [pt.x, pt.y].map((v) => Math.round(v / 20) * 20);
+    }
+    canvas6.onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      const { pin, wire } = e.target.dataset;
+      const body = e.target.closest("[data-body]")?.dataset.body;
+      const [x, y] = grid(e);
+      if (pin) {
+        if (mode === "G") {
+          checkpoint();
+          board.ground = pin;
+          clearTool();
+        } else if (!startPin) {
+          clearTool();
+          startPin = pin;
+        } else {
+          if (
+            pin !== startPin &&
+            !board.wires.some(
+              (w) => [w.a, w.b].includes(pin) && [w.a, w.b].includes(startPin),
+            )
+          ) {
+            checkpoint();
+            board.wires.push({ a: startPin, b: pin, via: bends });
+          }
+          clearTool();
+        }
+      } else if (body) {
+        clearTool();
+        chosen = body;
+        drag = { x, y, p: { ...current6() } };
+        canvas6.setPointerCapture(e.pointerId);
+      } else if (mode && mode !== "G") {
+        if (board.parts.length >= 12)
+          return refresh6("Limit of 12 components.");
+        let n = 1;
+        while (board.parts.some((p) => p.id === mode + n)) n++;
+        const p = {
+          id: mode + n,
+          x,
+          y,
+          r: mode === "R" ? 0 : 1,
+          value: { V: 5, I: 0.001, R: 1000 }[mode],
+        };
+        if (!fit(p))
+          return refresh6("Choose more space away from other parts.");
+        checkpoint();
+        board.parts.push(p);
+        clearTool();
+        chosen = p.id;
+      } else if (startPin) {
+        bends.push([x, y]);
+      } else if (wire !== undefined && !mode) {
+        checkpoint();
+        board.wires.splice(Number(wire), 1);
+        clearTool();
+      } else clearTool();
+      refresh6();
+    };
+    canvas6.onpointermove = (e) => {
+      if (!drag || !e.isPrimary) return;
+      const [x, y] = grid(e),
+        p = { ...drag.p, x: drag.p.x + x - drag.x, y: drag.p.y + y - drag.y };
+      if (fit(p)) {
+        Object.assign(current6(), p);
+        paint6();
+      }
+    };
+    canvas6.onpointerup = (e) => {
+      if (!drag || !e.isPrimary) return;
+      const p = current6(),
+        next = { ...p };
+      if (p.x !== drag.p.x || p.y !== drag.p.y) {
+        Object.assign(p, drag.p);
+        checkpoint();
+        Object.assign(p, next);
+      }
+      drag = null;
+      refresh6();
+    };
+    canvas6.onpointercancel = () => {
+      if (drag) {
+        Object.assign(current6(), drag.p);
+        drag = null;
+        refresh6();
+      }
+    };
+    $("#palette6").onclick = (e) => {
+      if (e.target.dataset.tool) {
+        clearTool();
+        mode = e.target.dataset.tool;
+        refresh6();
+      }
+    };
+    $("#cancel6").onclick = () => {
+      clearTool();
+      refresh6();
+    };
+    $("#undo6").onclick = () => {
+      board = JSON.parse(history6.pop());
+      clearTool();
+      refresh6();
+    };
+    $("#apply6").onclick = () => {
+      const v = $("#val6").valueAsNumber;
+      if (!Number.isFinite(v) || (chosen[0] === "R" && v <= 0))
+        return ($("#tip6").textContent =
+          "Enter a valid number. Resistance must be positive.");
+      checkpoint();
+      current6().value = v;
+      refresh6("Value updated.");
+    };
+    $("#turn6").onclick = () => {
+      const p = { ...current6(), r: (current6().r + 1) % 4 };
+      if (!fit(p)) return refresh6("Move the part to make room for rotation.");
+      checkpoint();
+      Object.assign(current6(), p);
+      refresh6();
+    };
+    $("#remove6").onclick = () => {
+      checkpoint();
+      board.parts = board.parts.filter((p) => p.id !== chosen);
+      board.wires = board.wires.filter(
+        (w) => ![w.a, w.b].some((pin) => pin.slice(0, -1) === chosen),
+      );
+      if (board.ground.slice(0, -1) === chosen) board.ground = "";
+      clearTool();
+      refresh6();
+    };
+    $("#new6").onclick = () => {
+      checkpoint();
+      board = { parts: [], wires: [], ground: "" };
+      clearTool();
+      refresh6();
+    };
+    $("#demo6").onclick = () => {
+      checkpoint();
+      board = demoBoard();
+      clearTool();
+      refresh6();
+    };
+    $("#run6").onclick = () => {
+      clearTool();
+      refresh6(
+        answer ? "DC solution shown on the grid." : $("#out6").textContent,
+      );
+    };
+    $("#copy6").onclick = () =>
+      downloadLab("circuit.cir", answer.source + "\n");
+    let opened6 = false;
+    function startBoard() {
+      if (!opened6) {
+        opened6 = true;
+        try {
+          const saved = JSON.parse(localStorage.getItem(key6));
+          if (
+            saved &&
+            Array.isArray(saved.parts) &&
+            saved.parts.every(
+              (p) =>
+                /^[RVI]\d+$/.test(p.id) &&
+                [p.x, p.y, p.value, p.r].every(Number.isFinite),
+            ) &&
+            Array.isArray(saved.wires) &&
+            saved.wires.every(
+              (w) =>
+                Array.isArray(w.via) &&
+                w.via.every(
+                  (pt) => Array.isArray(pt) && pt.every(Number.isFinite),
+                ),
+            )
+          )
+            board = saved;
+        } catch {}
+      }
+      refresh6();
+    }
     const ids = [
       "rc",
       "divider",
@@ -2407,6 +2966,7 @@ plot(f,gain)`,
       "lab",
       "blocks",
       "circuit",
+      "draw",
     ];
     const searchTerms = [
       "cutoff frequency low pass",
@@ -2425,6 +2985,7 @@ plot(f,gain)`,
       "matlab numerical lab script code fft signal plot graph matrices matrix equations",
       "signal block simulation scope filter",
       "spice dc circuit solver nodal resistor",
+      "schematic visual editor wire voltage resistor",
     ];
     const memory = new Map();
     function remember() {
@@ -2712,6 +3273,7 @@ plot(f,gain)`,
       $("#blocks5").hidden = i !== 14;
       $("#circuit5").hidden = i !== 15;
       $("#lab").hidden = i !== 13;
+      $("#schematic").hidden = i !== 16;
       if (i >= 13) {
         document
           .querySelectorAll("nav button")
@@ -2719,6 +3281,7 @@ plot(f,gain)`,
         if (i === 13) startLab();
         if (i === 14 && !chain.length) example5();
         if (i === 15) solveDC();
+        if (i === 16) startBoard();
         return;
       }
       const [name, title, intro, caption, fields] = labs[i];

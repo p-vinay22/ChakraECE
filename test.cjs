@@ -200,3 +200,37 @@ close(waves[1][2], 2);
 close(waves[2][3], 2);
 close(waves[3][1], Math.SQRT1_2 * (1 - Math.exp(-Math.PI / 4)));
 console.log("DC and block tests passed");
+const { buildNetwork } = require("node:vm").runInNewContext(
+  src + ";({buildNetwork})",
+);
+const drawing = {
+  parts: [
+    { id: "V1", value: 5 },
+    { id: "R1", value: 1000 },
+    { id: "R2", value: 1000 },
+  ],
+  ground: "V1b",
+  wires: [
+    { a: "V1a", b: "R1a" },
+    { a: "R1b", b: "R2a" },
+    { a: "R2b", b: "V1b" },
+  ],
+};
+close(buildNetwork(drawing).parts[1].current, 0.0025);
+assert.throws(() => buildNetwork({ ...drawing, ground: "" }), /Ground/);
+assert.throws(
+  () => buildNetwork({ ...drawing, wires: drawing.wires.slice(0, 2) }),
+  /open/,
+);
+assert.throws(
+  () =>
+    buildNetwork({
+      ...drawing,
+      wires: drawing.wires.concat({ a: "R1a", b: "R1b" }),
+    }),
+  /bypassed/,
+);
+drawing.parts.push({ id: "R3", value: 1000 });
+drawing.wires.push({ a: "R3a", b: "R2a" }, { a: "R3b", b: "R2b" });
+close(buildNetwork(drawing).parts[2].drop, 5 / 3);
+console.log("Schematic connectivity and branch tests passed");

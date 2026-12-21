@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.6.0
+
+Added a touch schematic editor with terminal wiring, DC measurements, component editing, local draft recovery, undo and netlist export.
+
 ## 0.5.0
 
 Added feed-forward signal blocks, scope and FFT inspection, and a linear DC netlist solver.
