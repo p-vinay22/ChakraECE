@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.9.0
+
+Draw now supports touch dragging, dual scope channels, a virtual meter, a separate DC breadboard, named local projects, full screen and printable HTML lab reports.
+
 ## 0.8.0
 
 Added sine, square and triangle sources, diode and LED models, three-terminal NPN and NMOS switching, four teaching circuits and numerical regression tests.

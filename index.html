@@ -425,13 +425,13 @@
       color: var(--amber);
       overflow-wrap: anywhere;
     }
-    :is(#waves, #results, #trace7) output {
+    :is(#waves, #results, #trace7, #traceB9) output {
       display: block;
       font: 14px monospace;
       color: var(--amber);
       margin: 6px 0;
     }
-    :is(#waves, #results, #trace7) svg {
+    :is(#waves, #results, #trace7, #traceB9) svg {
       width: 100%;
       display: block;
       fill: #c0d5e6;
@@ -620,6 +620,113 @@
     #trace7 button:disabled {
       opacity: 0.45;
     }
+    #top9 {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    #top9 button {
+      flex: 1;
+      color: var(--mint);
+    }
+    #schematic #focus9 {
+      color: #f6cc89;
+    }
+    #schematic #projects9 {
+      margin: 10px 0;
+      padding: 10px 14px;
+    }
+    #projects9 .row {
+      margin: 8px 0;
+    }
+    #projects9 select,
+    #value9,
+    #title9 {
+      flex: 1;
+      min-width: 0;
+    }
+    #kind9 {
+      width: 55%;
+    }
+    #holes9 {
+      display: block;
+      width: 100%;
+      touch-action: manipulation;
+      margin: 10px auto;
+    }
+    #holes9 [data-hole] {
+      cursor: pointer;
+    }
+    #hint9 {
+      display: block;
+      min-height: 40px;
+      margin-top: 8px;
+    }
+    #bbout9 {
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+    #palette6 button {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #ghost9 {
+      position: fixed;
+      pointer-events: none;
+      z-index: 12;
+      padding: 6px 12px;
+      color: #052032;
+      background: var(--mint);
+      border-radius: 8px;
+      transform: translate(-50%, -140%);
+    }
+    body.focus9 main > :not(#schematic) {
+      display: none;
+    }
+    body.focus9 main {
+      width: min(1240px, 98%);
+      padding: 6px;
+    }
+    #schematic:fullscreen {
+      background: #080f1e;
+      padding: 10px;
+      overflow: auto;
+    }
+    #meter9 {
+      margin: 14px 0;
+      padding: 12px;
+      background: #071624;
+      border: 1px solid #345768;
+      border-radius: 12px;
+    }
+    #meter9 select {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    #meter9 output {
+      display: block;
+      font: 600 26px monospace;
+      color: #86f5ce;
+      overflow-wrap: anywhere;
+    }
+    #meter9 label {
+      flex: 1;
+      min-width: 0;
+    }
+    #schematic #channel9 {
+      color: #ffbd75;
+    }
+    #schematic #probe9 {
+      width: 100%;
+    }
+    #trace7 .figure + .figure .row:last-child,
+    #trace7 .figure + .figure input {
+      display: none;
+    }
+    #trace7 .figure + .figure output {
+      color: #ffbd75;
+    }
   </style>
   <main>
     <header>
@@ -634,7 +741,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.8</small>
+      ><small>Pocket lab · v0.9</small>
     </header>
     <div id="finder">
       <input
@@ -833,161 +940,274 @@ R3 out 0 2k</textarea
         <h1>Circuit editor</h1>
         <button id="new6">New</button>
       </div>
-      <p>Tap two gold terminals to wire them. Drag a symbol to move it.</p>
-      <div class="labgrid">
-        <article>
-          <div class="tools6" id="palette6">
-            <button data-tool="R">Resistor</button
-            ><button data-tool="V">Voltage</button
-            ><button data-tool="I">Current</button
-            ><button data-tool="C">Capacitor</button
-            ><button data-tool="L">Inductor</button
-            ><button data-tool="D">Diode</button
-            ><button data-tool="E">LED</button><button data-tool="Q">NPN</button
-            ><button data-tool="M">NMOS</button
-            ><button data-tool="F">Generator</button
-            ><button data-tool="G">Ground</button>
-          </div>
-          <div class="tools6" id="examples7">
-            <button data-preset7="rc">RC charge</button
-            ><button data-preset7="rl">RL rise</button
-            ><button data-preset7="rlc">RLC ring</button>
-          </div>
-          <div class="tools6" style="margin-top: 6px">
-            <button data-load8="D">Rectify</button
-            ><button data-load8="E">LED</button
-            ><button data-load8="Q">NPN</button
-            ><button data-load8="M">NMOS</button>
-          </div>
-          <div id="tip6" role="status"></div>
-          <svg
-            id="canvas6"
-            viewBox="0 0 360 400"
-            aria-label="Circuit drawing grid"
-          ></svg>
-          <div class="tools6">
-            <button id="undo6">Undo</button><button id="cancel6">Cancel</button
-            ><button id="run6">Simulate</button>
-          </div>
-          <div id="edit6" hidden>
-            <div id="gen8" hidden>
+      <div id="top9">
+        <button id="focus9">Full screen</button>
+        <button id="switch9">Breadboard</button>
+        <button id="print9">Lab report ↓</button>
+      </div>
+      <details id="projects9">
+        <summary>Saved projects</summary>
+        <div class="row">
+          <input
+            id="title9"
+            placeholder="Project name"
+            aria-label="Project name"
+            maxlength="60"
+          /><button id="save9">Save</button>
+        </div>
+        <div class="row">
+          <select aria-label="Saved projects" id="list9"></select
+          ><button id="load9">Open</button><button id="delete9">Delete</button>
+        </div>
+        <small id="feedback9"
+          >Each save includes both workspaces in this browser. Clearing site
+          data removes local projects.</small
+        >
+      </details>
+      <div id="bread9" hidden>
+        <p>
+          Tap two empty holes to place a part. Each strip of five holes is
+          connected. The centre gap separates banks. Tap an occupied hole to
+          remove its part.
+        </p>
+        <div class="labgrid">
+          <article>
+            <div class="row">
+              <select id="kind9" aria-label="Breadboard part">
+                <option value="R">Resistor · Ω</option>
+                <option value="V">Supply · V</option>
+                <option value="W">Jumper</option></select
+              ><input
+                aria-label="Part value"
+                id="value9"
+                type="number"
+                step="any"
+                value="1000"
+              />
+            </div>
+            <small id="hint9"></small>
+            <svg
+              id="holes9"
+              viewBox="0 0 360 300"
+              aria-label="Eight-row breadboard"
+            ></svg>
+            <div class="row">
+              <button id="back9">Undo</button><button id="blank9">Clear</button
+              ><button id="sample9">Example</button>
+            </div>
+          </article>
+          <aside>
+            <em>DC breadboard</em>
+            <p>
+              First supply lead is positive. The second lead of the first supply
+              sets ground. Readings update automatically.
+            </p>
+            <pre id="bbout9"></pre>
+          </aside>
+        </div>
+      </div>
+      <div id="diagram9">
+        <p>
+          Drag a part onto the grid or tap to place. Tap gold terminals to wire.
+        </p>
+        <span hidden id="ghost9"></span>
+        <div class="labgrid">
+          <article>
+            <div class="tools6" id="palette6">
+              <button data-tool="R">Resistor</button
+              ><button data-tool="V">Voltage</button
+              ><button data-tool="I">Current</button
+              ><button data-tool="C">Capacitor</button
+              ><button data-tool="L">Inductor</button
+              ><button data-tool="D">Diode</button
+              ><button data-tool="E">LED</button
+              ><button data-tool="Q">NPN</button
+              ><button data-tool="M">NMOS</button
+              ><button data-tool="F">Generator</button
+              ><button data-tool="G">Ground</button>
+            </div>
+            <div class="tools6" id="examples7">
+              <button data-preset7="rc">RC charge</button
+              ><button data-preset7="rl">RL rise</button
+              ><button data-preset7="rlc">RLC ring</button>
+            </div>
+            <div class="tools6" style="margin-top: 6px">
+              <button data-load8="D">Rectify</button
+              ><button data-load8="E">LED</button
+              ><button data-load8="Q">NPN</button
+              ><button data-load8="M">NMOS</button>
+            </div>
+            <div id="tip6" role="status"></div>
+            <svg
+              id="canvas6"
+              viewBox="0 0 360 400"
+              aria-label="Circuit drawing grid"
+            ></svg>
+            <div class="tools6">
+              <button id="undo6">Undo</button
+              ><button id="cancel6">Cancel</button
+              ><button id="run6">Simulate</button>
+            </div>
+            <div id="edit6" hidden>
+              <div id="gen8" hidden>
+                <label
+                  >Waveform<select id="shape8">
+                    <option>sine</option>
+                    <option>square</option>
+                    <option>triangle</option>
+                  </select></label
+                >
+                <div class="row">
+                  <label>Frequency (Hz)<input id="freq8" type="number" /></label
+                  ><label>Offset (V)<input id="offset8" type="number" /></label>
+                </div>
+                <small>Set peak amplitude below.</small>
+              </div>
+              <div class="row">
+                <label id="unit6" for="val6"></label
+                ><input type="number" id="val6" step="any" /><button
+                  id="apply6"
+                >
+                  Apply
+                </button>
+              </div>
+              <div class="row">
+                <button id="turn6">Rotate</button
+                ><button id="remove6">Delete</button>
+              </div>
+            </div>
+            <small id="store6"></small>
+          </article>
+          <aside>
+            <div class="row">
+              <em id="resultTitle">DC results</em
+              ><button id="demo6">DC divider</button>
+            </div>
+            <div id="meter9">
               <label
-                >Waveform<select id="shape8">
-                  <option>sine</option>
-                  <option>square</option>
-                  <option>triangle</option>
+                >Digital meter<select id="mode9">
+                  <option value="V">Voltage difference</option>
+                  <option value="A">Branch current</option>
+                  <option value="W">Branch power</option>
+                  <option value="R">Resistor value</option>
                 </select></label
+              >
+              <div class="row" id="term9">
+                <label>Red (+)<select id="red9"></select></label
+                ><label>Black (−)<select id="black9"></select></label>
+              </div>
+              <select id="meterPart9" aria-label="Meter component"></select
+              ><output id="read9"></output
+              ><small
+                >DC or final sample · Ω shows the selected resistor’s nominal
+                value.</small
+              >
+            </div>
+            <div id="scope7" hidden>
+              <div class="row">
+                <b>Time response</b><small>Time in ms</small>
+              </div>
+              <div class="row">
+                <label>Channel A<select id="probe7"></select></label
+                ><label
+                  >Measure<select id="quantity7">
+                    <option value="voltage">Voltage</option>
+                    <option value="amps">Current</option>
+                  </select></label
+                >
+              </div>
+              <div id="trace7"></div>
+              <div id="channel9">
+                <div class="row">
+                  <label>Channel B<select id="probe9"></select></label
+                  ><label
+                    >Measure<select id="quantity9">
+                      <option value="voltage">Voltage</option>
+                      <option value="amps">Current</option>
+                    </select></label
+                  >
+                </div>
+              </div>
+              <div id="traceB9"></div>
+              <small
+                >Shared time cursor and zoom · independent vertical
+                scales</small
               >
               <div class="row">
-                <label>Frequency (Hz)<input id="freq8" type="number" /></label
-                ><label>Offset (V)<input id="offset8" type="number" /></label>
+                <label
+                  >Duration (ms)<input
+                    id="duration7"
+                    type="number"
+                    step="any" /></label
+                ><label
+                  >Steps<select id="steps7">
+                    <option>1000</option>
+                    <option>4000</option>
+                  </select></label
+                ><button id="sweep7">Run</button>
               </div>
-              <small>Set peak amplitude below.</small>
+              <small id="dt7" role="status"></small>
+              <details>
+                <summary>Reading the waveform</summary>
+                Sources switch on at zero time. Capacitors start uncharged and
+                inductors start at zero current. The first point is one time
+                step later. The diagram shows the final sample. Use a shorter
+                duration or more steps for fast changes. A backward Euler start
+                and BDF2 steps can damp fast ringing. Compare both resolutions
+                before relying on peak values.
+              </details>
             </div>
-            <div class="row">
-              <label id="unit6" for="val6"></label
-              ><input type="number" id="val6" step="any" /><button id="apply6">
-                Apply
-              </button>
-            </div>
-            <div class="row">
-              <button id="turn6">Rotate</button
-              ><button id="remove6">Delete</button>
-            </div>
-          </div>
-          <small id="store6"></small>
-        </article>
-        <aside>
-          <div class="row">
-            <em id="resultTitle">DC results</em
-            ><button id="demo6">DC divider</button>
-          </div>
-          <div id="scope7" hidden>
-            <div class="row"><b>Time response</b><small>Time in ms</small></div>
-            <div class="row">
-              <label>Probe<select id="probe7"></select></label
-              ><label
-                >Measure<select id="quantity7">
-                  <option value="voltage">Voltage</option>
-                  <option value="amps">Current</option>
-                </select></label
-              >
-            </div>
-            <div id="trace7"></div>
-            <div class="row">
-              <label
-                >Duration (ms)<input
-                  id="duration7"
-                  type="number"
-                  step="any" /></label
-              ><label
-                >Steps<select id="steps7">
-                  <option>1000</option>
-                  <option>4000</option>
-                </select></label
-              ><button id="sweep7">Run</button>
-            </div>
-            <small id="dt7" role="status"></small>
             <details>
-              <summary>Reading the waveform</summary>
-              Sources switch on at zero time. Capacitors start uncharged and
-              inductors start at zero current. The first point is one time step
-              later. The diagram shows the final sample. Use a shorter duration
-              or more steps for fast changes. A backward Euler start and BDF2
-              steps can damp fast ringing. Compare both resolutions before
-              relying on peak values.
+              <summary>Device and generator guide</summary>
+              The white dot marks the positive generator pin, diode anode,
+              collector or drain. The side pin is base or gate. The opposite end
+              is emitter or source. Tap a symbol to edit.
+              <p>
+                Diode and LED use an adjustable forward knee plus 5 Ω or 20 Ω
+                respectively. The LED glows above 0.1 mA at the final sample.
+                NPN uses a 0.7 V base knee with 100 Ω slope and adjustable β,
+                limited by 10 Ω saturation. NMOS switches to 5 Ω above the
+                selected gate threshold. Transistor models assume forward
+                operation. The scope shows collector or drain current.
+              </p>
+              <p>
+                Generator voltage = offset + peak × waveform. Use at least 20
+                samples per cycle. These teaching models omit breakdown,
+                parasitics, body diodes and temperature effects. Device and
+                generator exports use ChakraECE-specific records.
+              </p>
             </details>
-          </div>
-          <details>
-            <summary>Device and generator guide</summary>
-            The white dot marks the positive generator pin, diode anode,
-            collector or drain. The side pin is base or gate. The opposite end
-            is emitter or source. Tap a symbol to edit.
-            <p>
-              Diode and LED use an adjustable forward knee plus 5 Ω or 20 Ω
-              respectively. The LED glows above 0.1 mA at the final sample. NPN
-              uses a 0.7 V base knee with 100 Ω slope and adjustable β, limited
-              by 10 Ω saturation. NMOS switches to 5 Ω above the selected gate
-              threshold. Transistor models assume forward operation. The scope
-              shows collector or drain current.
-            </p>
-            <p>
-              Generator voltage = offset + peak × waveform. Use at least 20
-              samples per cycle. These teaching models omit breakdown,
-              parasitics, body diodes and temperature effects. Device and
-              generator exports use ChakraECE-specific records.
-            </p>
-          </details>
-          <div id="out6" aria-live="polite"></div>
-          <details>
-            <summary>Generated netlist</summary>
-            <pre id="text6"></pre>
-            <button id="copy6">Export .cir ↓</button>
-          </details>
-          <details open>
-            <summary>How to build a circuit</summary>
-            <p>
-              Start with New. Select a part and tap the grid. Tap its body to
-              edit, rotate or delete it. Enter values in Ω, V, A, µF or mH as
-              labelled. For 1 kΩ enter 1000.
-            </p>
-            <p>
-              Tap a terminal, then another terminal. Tap blank points between
-              them for bends. Reuse a terminal to branch. Crossing lines do not
-              connect. Tap a wire to remove it.
-            </p>
-            <p>
-              Set Ground on one terminal. Blue labels show node voltages.
-              Current is positive from the marked dot or + terminal toward the
-              other end. Negative power indicates a source delivering energy.
-            </p>
-            <small
-              >Ideal linear components. C or L activates the step response. Up
-              to 12 parts. The .cir file contains electrical connections, not
-              drawing positions.</small
-            >
-          </details>
-        </aside>
+            <div id="out6" aria-live="polite"></div>
+            <details>
+              <summary>Generated netlist</summary>
+              <pre id="text6"></pre>
+              <button id="copy6">Export .cir ↓</button>
+            </details>
+            <details open>
+              <summary>How to build a circuit</summary>
+              <p>
+                Start with New. Select a part and tap the grid. Tap its body to
+                edit, rotate or delete it. Enter values in Ω, V, A, µF or mH as
+                labelled. For 1 kΩ enter 1000.
+              </p>
+              <p>
+                Tap a terminal, then another terminal. Tap blank points between
+                them for bends. Reuse a terminal to branch. Crossing lines do
+                not connect. Tap a wire to remove it.
+              </p>
+              <p>
+                Set Ground on one terminal. Blue labels show node voltages.
+                Current is positive from the marked dot or + terminal toward the
+                other end. Negative power indicates a source delivering energy.
+              </p>
+              <small
+                >Ideal linear components. C or L activates the step response. Up
+                to 12 parts. The .cir file contains electrical connections, not
+                drawing positions.</small
+              >
+            </details>
+          </aside>
+        </div>
       </div>
     </section>
     <small id="offline"></small>
@@ -1862,6 +2082,41 @@ R3 out 0 2k</textarea
         }
       }
       return { volts, parts, time: dynamic ? time : null };
+    }
+    // Each numbered row has two isolated five-hole strips.
+    function breadNetwork(layout) {
+      const strip = (h) => Math.floor(h / 5);
+      const parent = Array.from({ length: 16 }, (_, i) => i);
+      function root(h) {
+        let i = strip(h);
+        while (parent[i] !== i) i = parent[i];
+        return i;
+      }
+      const occupied = new Set();
+      for (const p of layout) {
+        for (const h of [p.a, p.b]) {
+          if (!Number.isInteger(h) || h < 0 || h >= 80 || occupied.has(h))
+            throw Error("Use an empty hole for each lead.");
+          occupied.add(h);
+        }
+        if (p.kind === "W") parent[root(p.a)] = root(p.b);
+      }
+      const supply = layout.find((p) => p.kind === "V");
+      if (!supply)
+        throw Error("Add a voltage source. Its second pin is ground.");
+      const node = (h) =>
+        root(h) === root(supply.b) ? "0" : "N" + (1 + root(h));
+      const net = layout
+        .filter((p) => p.kind !== "W")
+        .map((p, i) => {
+          if (node(p.a) === node(p.b))
+            throw Error(
+              "Both ends of a component share a strip. Move a lead to another row or bank.",
+            );
+          return [p.kind + (i + 1), node(p.a), node(p.b), p.v].join(" ");
+        })
+        .join("\n");
+      return { ...dcSolve(net), source: net, node };
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -3088,6 +3343,7 @@ plot(f,gain)`,
         $("#out6").textContent = e.message;
       }
       sync7();
+      meter9();
       if (answer)
         $("#out6").textContent =
           Array.from(
@@ -3157,6 +3413,36 @@ plot(f,gain)`,
       );
       return [pt.x, pt.y].map((v) => Math.round(v / 20) * 20);
     }
+    function place9(x, y) {
+      if (board.parts.length >= 12) return refresh6("Limit of 12 components.");
+      let n = 1;
+      while (board.parts.some((p) => p.id === mode + n)) n++;
+      const p = {
+        id: mode + n,
+        x,
+        y,
+        r: "RL".includes(mode) ? 0 : 1,
+        ...(mode === "F" ? { wave: "sine", hz: 500, offset: 0 } : {}),
+        value: {
+          D: 0.7,
+          E: 1.9,
+          Q: 100,
+          M: 2,
+          F: 5,
+          C: 1e-6,
+          L: 0.01,
+          V: 5,
+          I: 0.001,
+          R: 1000,
+        }[mode],
+      };
+      if (!fit(p)) return refresh6("Choose more space away from other parts.");
+      checkpoint();
+      board.parts.push(p);
+      clearTool();
+      chosen = p.id;
+      refresh6();
+    }
     canvas6.onpointerdown = (e) => {
       if (!e.isPrimary) return;
       const { pin, wire } = e.target.dataset;
@@ -3188,35 +3474,7 @@ plot(f,gain)`,
         drag = { x, y, p: { ...current6() } };
         canvas6.setPointerCapture(e.pointerId);
       } else if (mode && mode !== "G") {
-        if (board.parts.length >= 12)
-          return refresh6("Limit of 12 components.");
-        let n = 1;
-        while (board.parts.some((p) => p.id === mode + n)) n++;
-        const p = {
-          id: mode + n,
-          x,
-          y,
-          r: "RL".includes(mode) ? 0 : 1,
-          ...(mode === "F" ? { wave: "sine", hz: 500, offset: 0 } : {}),
-          value: {
-            D: 0.7,
-            E: 1.9,
-            Q: 100,
-            M: 2,
-            F: 5,
-            C: 1e-6,
-            L: 0.01,
-            V: 5,
-            I: 0.001,
-            R: 1000,
-          }[mode],
-        };
-        if (!fit(p))
-          return refresh6("Choose more space away from other parts.");
-        checkpoint();
-        board.parts.push(p);
-        clearTool();
-        chosen = p.id;
+        return place9(x, y);
       } else if (startPin) {
         bends.push([x, y]);
       } else if (wire !== undefined && !mode) {
@@ -3380,6 +3638,7 @@ plot(f,gain)`,
       $("#scope7").scrollIntoView({ block: "nearest" });
     }
     function trace7() {
+      $("#traceB9").replaceChildren();
       const plot = $("#trace7");
       plot.replaceChildren();
       if (!answer?.time) return;
@@ -3392,6 +3651,7 @@ plot(f,gain)`,
           part.id,
         ),
       );
+      dual9();
     }
     function sync7() {
       const dynamic = board.parts.some((p) => /^[CLF]/.test(p.id));
@@ -3492,6 +3752,516 @@ plot(f,gain)`,
     }
     for (const btn of document.querySelectorAll("[data-load8]"))
       btn.onclick = () => load8(btn.dataset.load8);
+    const breadDemo = () => [
+      { kind: "V", v: 5, a: 0, b: 70 },
+      { kind: "R", v: 1000, a: 3, b: 33 },
+      { kind: "W", v: 0, a: 34, b: 35 },
+      { kind: "R", v: 1000, a: 38, b: 78 },
+      { kind: "W", v: 0, a: 74, b: 75 },
+    ];
+    let bread = breadDemo(),
+      breadStart = null,
+      breadResult = null;
+    const breadHistory = [],
+      projectKey = "chakraece.projects.v1";
+    const memory9 = (key, other) => {
+      try {
+        return JSON.parse(localStorage.getItem(key)) ?? other;
+      } catch {
+        return other;
+      }
+    };
+    const coordinates9 = (h) => [
+      24 + (h % 10) * 32 + (h % 10 >= 5 ? 24 : 0),
+      43 + 34 * Math.floor(h / 10),
+    ];
+    function breadPaint(msg = "") {
+      breadResult = null;
+      try {
+        breadResult = breadNetwork(bread);
+        const { volts, node, parts } = breadResult;
+        $("#bbout9").textContent =
+          Array.from({ length: 8 }, (_, i) =>
+            [0, 5]
+              .map((k) => {
+                const v = volts.get(node(10 * i + k));
+                return (
+                  (k ? "F–J " : "A–E ") +
+                  (i + 1) +
+                  "  " +
+                  (v === undefined ? "—" : eng(v, "V"))
+                );
+              })
+              .join("   "),
+          ).join("\n") +
+          "\n\n" +
+          parts
+            .map(
+              (p) =>
+                p.id +
+                "  " +
+                eng(p.v, p.id[0] === "V" ? "V" : "Ω") +
+                "  " +
+                eng(p.current, "A"),
+            )
+            .join("\n");
+      } catch (e) {
+        $("#bbout9").textContent = e.message;
+      }
+      let svg =
+        '<rect width="360" height="300" rx="14" fill="#dee7ed"/><rect x="173" y="26" width="14" height="273" fill="#9aafc2"/>';
+      const used = new Set();
+      for (let h = 0; h < 80; h++) {
+        const [x, y] = coordinates9(h);
+        if (h < 10)
+          svg +=
+            '<text text-anchor="middle" x="' +
+            x +
+            '" y="18">' +
+            String.fromCharCode(65 + h) +
+            "</text>";
+        if (h % 5 === 0)
+          svg +=
+            '<rect x="' +
+            (x - 11) +
+            '" y="' +
+            (y - 12) +
+            '" width="150" height="24" rx="7" fill="' +
+            (breadStart !== null &&
+            Math.floor(h / 5) === Math.floor(breadStart / 5)
+              ? "#ffe5a3"
+              : "#bbccd9") +
+            '"/>';
+        if (h % 10 === 0)
+          svg +=
+            '<text x="180" y="' +
+            (y + 5) +
+            '" text-anchor="middle" font-size="12">' +
+            (Math.floor(h / 10) + 1) +
+            "</text>";
+      }
+      for (const p of bread) {
+        used.add(p.a);
+        used.add(p.b);
+        const [x, y] = coordinates9(p.a),
+          [u, v] = coordinates9(p.b),
+          colour = { W: "#008366", R: "#995519", V: "#c12e42" }[p.kind];
+        svg +=
+          '<path stroke="' +
+          colour +
+          '" stroke-linecap="round" stroke-width="6" d="M' +
+          x +
+          " " +
+          y +
+          "L" +
+          u +
+          " " +
+          v +
+          '"/>';
+        if (p.kind !== "W")
+          svg +=
+            '<g transform="translate(' +
+            (x + u) / 2 +
+            " " +
+            (y + v) / 2 +
+            ") rotate(" +
+            (Math.atan2(v - y, u - x) * 180) / Math.PI +
+            ')"><rect x="-16" y="-10" width="32" height="20" rx="5" fill="' +
+            colour +
+            '"/><text y="4" text-anchor="middle" fill="white" font-size="12">' +
+            (p.kind === "V" ? "+ −" : "R") +
+            "</text></g>";
+      }
+      for (let h = 0; h < 80; h++) {
+        const [x, y] = coordinates9(h);
+        svg +=
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="6" fill="' +
+          (h === breadStart ? "#ffa014" : used.has(h) ? "#296490" : "#122136") +
+          '"/><circle data-hole="' +
+          h +
+          '" cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="15" fill="transparent"/>';
+      }
+      $("#holes9").innerHTML = svg;
+      $("#hint9").textContent =
+        msg ||
+        (breadStart === null
+          ? "Select the first hole. Blue holes are occupied."
+          : "Select the second hole. Tap the first again to cancel.");
+      $("#back9").disabled = !breadHistory.length;
+      try {
+        localStorage.setItem("chakraece.bread", JSON.stringify(bread));
+      } catch {}
+    }
+    function setBread(next) {
+      breadHistory.push(bread);
+      if (breadHistory.length > 40) breadHistory.shift();
+      bread = next;
+      breadStart = null;
+      breadPaint();
+    }
+    $("#kind9").onchange = () => {
+      const k = $("#kind9").value;
+      $("#value9").disabled = k === "W";
+      $("#value9").value = k === "V" ? 5 : 1000;
+      breadStart = null;
+      breadPaint();
+    };
+    $("#holes9").onclick = (e) => {
+      const h = Number(e.target.dataset.hole);
+      if (!Number.isInteger(h)) return;
+      const prior = bread.find((p) => p.a === h || p.b === h);
+      if (prior) {
+        if (breadStart !== null)
+          return breadPaint("Occupied. Choose another hole.");
+        return setBread(bread.filter((p) => p !== prior));
+      }
+      if (breadStart === null || breadStart === h) {
+        breadStart = breadStart === null ? h : null;
+        return breadPaint();
+      }
+      const kind = $("#kind9").value,
+        v = kind === "W" ? 0 : $("#value9").valueAsNumber;
+      if (!Number.isFinite(v) || (kind === "R" && v <= 0))
+        return breadPaint("Enter a valid value. Resistance must be positive.");
+      setBread([...bread, { kind, v, a: breadStart, b: h }]);
+    };
+    $("#back9").onclick = () => {
+      bread = breadHistory.pop();
+      breadStart = null;
+      breadPaint();
+    };
+    $("#blank9").onclick = () => setBread([]);
+    $("#sample9").onclick = () => setBread(breadDemo());
+    function view9(isBread) {
+      $("#bread9").hidden = !isBread;
+      $("#diagram9").hidden = isBread;
+      $("#switch9").textContent = isBread ? "Schematic" : "Breadboard";
+      $("#new6").hidden = isBread;
+      $("#schematic h1").textContent = isBread
+        ? "Breadboard"
+        : "Circuit editor";
+      if (isBread) breadPaint();
+    }
+    $("#switch9").onclick = () => view9($("#bread9").hidden);
+    const projectList = () => memory9(projectKey, []);
+    function list9(index = 0) {
+      const menu = $("#list9");
+      menu.replaceChildren();
+      projectList().forEach((p, i) => menu.add(new Option(p.name, String(i))));
+      menu.selectedIndex = index;
+      $("#delete9").disabled = $("#load9").disabled = !menu.length;
+    }
+    function write9(list, msg) {
+      try {
+        localStorage.setItem(projectKey, JSON.stringify(list));
+        list9();
+        $("#feedback9").textContent = msg;
+      } catch {
+        $("#feedback9").textContent =
+          "Save failed. Browser storage is full or disabled.";
+      }
+    }
+    $("#save9").onclick = () => {
+      const name = $("#title9").value.trim(),
+        list = projectList();
+      if (!name) return ($("#feedback9").textContent = "Enter a project name.");
+      if (
+        list.some((p) => p.name === name) &&
+        !confirm("Replace the saved copy of " + name + "?")
+      )
+        return;
+      write9(
+        [
+          { name, board, bread, view: !$("#bread9").hidden },
+          ...list.filter((p) => p.name !== name),
+        ],
+        "Saved locally · " + name,
+      );
+    };
+    $("#delete9").onclick = () => {
+      const list = projectList(),
+        i = $("#list9").selectedIndex;
+      if (
+        list[i] &&
+        confirm("Delete " + list[i].name + " from this browser?")
+      ) {
+        list.splice(i, 1);
+        write9(list, "Deleted saved copy.");
+      }
+    };
+    $("#load9").onclick = () => {
+      const p = projectList()[$("#list9").selectedIndex];
+      if (!p) return;
+      checkpoint();
+      clearTool();
+      board = p.board;
+      setBread(p.bread);
+      view9(p.view);
+      refresh6();
+      $("#title9").value = p.name;
+      $("#feedback9").textContent =
+        "Opened " +
+        p.name +
+        ". Undo in each workspace restores the previous drawing.";
+    };
+    function focus9(on) {
+      document.body.classList.toggle("focus9", on);
+      $("#focus9").textContent = on ? "Exit full screen" : "Full screen";
+      if (on) window.scrollTo(0, 0);
+    }
+    $("#focus9").onclick = async () => {
+      const on = !document.body.classList.contains("focus9");
+      focus9(on);
+      try {
+        if (on) await $("#schematic").requestFullscreen();
+        else if (document.fullscreenElement) await document.exitFullscreen();
+      } catch {}
+    };
+    document.addEventListener("fullscreenchange", () =>
+      focus9(Boolean(document.fullscreenElement)),
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") focus9(false);
+    });
+    function fill9(menu, options, fallback) {
+      const old = menu.value;
+      menu.replaceChildren();
+      for (const [key, name] of options) menu.add(new Option(name, key));
+      menu.value = options.some(([key]) => key === old) ? old : fallback;
+    }
+    function meter9() {
+      const mode = $("#mode9").value,
+        probe = $("#meterPart9");
+      $("#term9").hidden = mode !== "V";
+      probe.hidden = mode === "V";
+      const out = $("#read9");
+      out.textContent = "—";
+      if (!answer) return;
+      const nodes = [...answer.volts.keys()].map((k) => [
+        k,
+        k === "0" ? "Ground" : k,
+      ]);
+      fill9($("#red9"), nodes, nodes.at(-1)[0]);
+      fill9($("#black9"), nodes, "0");
+      const parts = answer.parts
+        .filter((p) => mode !== "R" || p.id[0] === "R")
+        .map((p) => [p.id, p.id]);
+      fill9(probe, parts, parts[0]?.[0] || "");
+      const p = answer.parts.find((p) => p.id === probe.value);
+      if (mode === "V")
+        out.textContent = eng(
+          answer.volts.get($("#red9").value) -
+            answer.volts.get($("#black9").value),
+          "V",
+        );
+      else if (p)
+        out.textContent =
+          mode === "R"
+            ? eng(p.v, "Ω")
+            : mode === "A"
+              ? eng(p.current, "A")
+              : eng(p.watts, "W");
+      else out.textContent = "No resistor";
+    }
+    $("#meter9").onchange = meter9;
+    let carried = null;
+    $("#palette6").addEventListener("pointerdown", (e) => {
+      const type = e.target.dataset.tool;
+      if (!type || type === "G" || !e.isPrimary) return;
+      carried = { x: e.clientX, y: e.clientY, type, id: e.pointerId };
+      e.target.setPointerCapture(e.pointerId);
+    });
+    $("#palette6").onpointermove = (e) => {
+      if (!carried || e.pointerId !== carried.id) return;
+      if (
+        Math.hypot(e.clientX - carried.x, e.clientY - carried.y) < 8 &&
+        !carried.moved
+      )
+        return;
+      carried.moved = true;
+      const ghost = $("#ghost9");
+      ghost.hidden = false;
+      ghost.textContent = e.target.textContent;
+      ghost.style.left = e.clientX + "px";
+      ghost.style.top = e.clientY + "px";
+    };
+    $("#palette6").onpointercancel = () => {
+      carried = null;
+      $("#ghost9").hidden = true;
+    };
+    $("#palette6").onpointerup = (e) => {
+      if (!carried || e.pointerId !== carried.id) return;
+      const { type, moved } = carried;
+      carried = null;
+      $("#ghost9").hidden = true;
+      if (!moved) return;
+      const button = e.target;
+      const suppressClick = (event) => event.stopPropagation();
+      button.addEventListener("click", suppressClick, { once: true });
+      setTimeout(() => button.removeEventListener("click", suppressClick), 350);
+      const [x, y] = grid(e);
+      clearTool();
+      if (x < 0 || x > 360 || y < 0 || y > 400)
+        return refresh6("Drop inside the grid.");
+      mode = type;
+      place9(x, y);
+    };
+    function dual9() {
+      const second = $("#traceB9"),
+        first = $("#trace7");
+      second.replaceChildren();
+      if (!answer?.time) return;
+      const menu = $("#probe9");
+      fill9(
+        menu,
+        [["", "Off"], ...answer.parts.map((p) => [p.id, p.id])],
+        answer.parts[0].id,
+      );
+      if (!menu.dataset.ready) {
+        menu.dataset.ready = "1";
+        menu.value =
+          answer.parts.find((p) => p.id !== $("#probe7").value)?.id || "";
+      }
+      if (!menu.value) return;
+      const p = answer.parts.find((p) => p.id === menu.value),
+        q = $("#quantity9").value;
+      const fig = labFigure(
+        { x: answer.time, y: p[q], scope: q === "amps" ? "A" : "V" },
+        p.id,
+      );
+      second.append(fig);
+      fig.querySelector("polyline").setAttribute("stroke", "#ffbc77");
+      const cursor = first.querySelector("input"),
+        follower = fig.querySelector("input");
+      cursor.addEventListener("input", () => {
+        follower.value = cursor.value;
+        follower.oninput();
+      });
+      for (const key of [".zoom", ".full"])
+        first.querySelector(key).addEventListener("click", () => {
+          fig.querySelector(key).click();
+          fig.querySelector("polyline").setAttribute("stroke", "#ffbc77");
+        });
+    }
+    $("#probe9").onchange = $("#quantity9").onchange = trace7;
+    function report9() {
+      const bb = !$("#bread9").hidden,
+        sol = bb ? breadResult : answer;
+      if (!sol) {
+        $("#projects9").open = true;
+        $("#feedback9").textContent =
+          "Complete a valid circuit before exporting a report.";
+        return;
+      }
+      const escape = (t) =>
+        String(t)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      const title =
+        $("#title9").value.trim() || (bb ? "Breadboard" : "Circuit simulation");
+      const svg = (el) => new XMLSerializer().serializeToString(el);
+      const chart = bb ? $("#holes9") : canvas6;
+      let html =
+        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
+        escape(title) +
+        "</title><style>body{font:16px/1.55 system-ui;color:#142339;margin:5% auto;width:90%;max-width:740px}svg{display:block;max-width:100%;width:420px;background:#071424;border-radius:12px;print-color-adjust:exact}#canvas6 text{font:600 13px system-ui}figure{break-inside:avoid;margin:18px 0}figure svg text{fill:#f2f8ff;font:12px monospace}pre{white-space:pre-wrap;background:#edf4f8;padding:15px}h1{overflow-wrap:anywhere}h2{break-after:avoid}table{width:100%;font-size:14px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ccddee}</style><small>ChakraECE 0.9 · " +
+        escape(new Date().toLocaleString()) +
+        "</small><h1>" +
+        escape(title) +
+        "</h1><p>Simulated " +
+        (bb
+          ? "breadboard DC network"
+          : answer.time
+            ? "time response"
+            : "DC operating point") +
+        " · " +
+        sol.parts.length +
+        " components</p>" +
+        svg(chart);
+      html +=
+        "<h2>Connections</h2><pre>" +
+        escape(sol.source) +
+        "</pre><h2>Results" +
+        (sol.time ? " at the final sample" : "") +
+        "</h2><pre>" +
+        escape($(bb ? "#bbout9" : "#out6").textContent) +
+        "</pre>";
+      if (!bb) {
+        html +=
+          "<p>Meter · " +
+          escape($("#mode9").selectedOptions[0].textContent) +
+          " · " +
+          escape(
+            $("#mode9").value === "V"
+              ? $("#red9").value + " minus " + $("#black9").value
+              : $("#meterPart9").value,
+          ) +
+          " · " +
+          escape($("#read9").textContent) +
+          "</p>";
+        if (answer.time) {
+          html +=
+            "<h2>Scope</h2><p>" +
+            answer.time.length +
+            " steps over " +
+            answer.time.at(-1) +
+            " ms. Traces show the current zoom. Statistics use the full run.</p>";
+          for (const [letter, sel, probe, qty] of [
+            ["A", "#trace7", "#probe7", "#quantity7"],
+            ["B", "#traceB9", "#probe9", "#quantity9"],
+          ]) {
+            const plot = $(sel + " svg");
+            if (!plot) continue;
+            const part = answer.parts.find((p) => p.id === $(probe).value),
+              q = $(qty).value;
+            const y = part[q],
+              rms = Math.sqrt(y.reduce((s, v) => s + v * v, 0) / y.length),
+              unit = q === "amps" ? "A" : "V";
+            html +=
+              "<figure><h3>" +
+              letter +
+              " · " +
+              part.id +
+              " · " +
+              unit +
+              " vs ms</h3>" +
+              svg(plot) +
+              "<p>Min " +
+              eng(Math.min(...y), unit) +
+              " · Max " +
+              eng(Math.max(...y), unit) +
+              " · RMS " +
+              eng(rms, unit) +
+              "</p></figure>";
+          }
+        }
+      }
+      html +=
+        "<h2>Method and limits</h2><p>Calculated with modified nodal analysis. " +
+        (sol.time
+          ? "Zero initial energy. Backward Euler startup followed by BDF2. Repeat with finer steps to check accuracy. "
+          : "") +
+        "Ideal connections and simplified device models. These are simulated readings, not physical measurements.</p>";
+      const link = document.createElement("a");
+      link.download = "ChakraECE-report.html";
+      link.href = URL.createObjectURL(
+        new Blob([html], { type: "text/html;charset=utf-8" }),
+      );
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+    }
+    $("#print9").onclick = report9;
+    bread = memory9("chakraece.bread", bread);
+    list9();
     const ids = [
       "rc",
       "divider",
@@ -3528,7 +4298,7 @@ plot(f,gain)`,
       "matlab numerical lab script code fft signal plot graph matrices matrix equations",
       "signal block simulation scope filter",
       "spice dc circuit solver nodal resistor",
-      "schematic visual editor wire voltage resistor capacitor inductor transient waveform oscilloscope diode led transistor bjt npn mosfet generator",
+      "schematic visual editor wire voltage resistor capacitor inductor transient waveform breadboard multimeter report oscilloscope diode led transistor bjt npn mosfet generator",
     ];
     const memory = new Map();
     function remember() {
@@ -3817,6 +4587,7 @@ plot(f,gain)`,
       $("#circuit5").hidden = i !== 15;
       $("#lab").hidden = i !== 13;
       $("#schematic").hidden = i !== 16;
+      if (i !== 16) focus9(false);
       if (i >= 13) {
         document
           .querySelectorAll("nav button")

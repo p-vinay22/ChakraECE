@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.8 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.9 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -97,3 +97,12 @@ In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), tap **Rectify** and sele
 - Q is a forward-operation NPN model with a 0.7 V knee, 100 Ω base slope, adjustable current gain and a 10 Ω saturation branch. M is an idealized NMOS switch with a 5 Ω on resistance and adjustable threshold. The side pin is base or gate. The dot marks the collector or drain.
 - The solver iterates piecewise linear states and uses a small off-state conductance. It reports a failure if switching states do not settle. The models omit reverse operation, body diodes, breakdown, temperature and charge storage. Use a foundry simulator for physical design.
 - The .cir export uses custom records for the new devices. F records contain waveform, peak amplitude, frequency and offset. Q and M list collector/drain, control and emitter/source followed by gain or threshold. These records require conversion for external SPICE engines.
+
+## Using the instruments in 0.9
+
+- In **Draw**, drag a part onto the grid or tap the part and then its destination. Use **Full screen** to hide other sections.
+- Try **RC charge**. Select the capacitor voltage on A and V1 on B. Both traces share time and zoom. Check each vertical scale before comparing amplitudes.
+- Use the meter for voltage between nodes, branch current, power or a resistor's nominal value. Transient readings use the last sample. Resistance mode does not calculate network resistance.
+- Open **Breadboard** to experiment with DC sources, jumpers and resistors. Tap two empty holes to place a part. Each group of five holes is connected internally. The two banks are independent. Switching back preserves your schematic.
+- **Saved projects** stores both workspaces in the current browser. Clearing site data deletes projects. Scope settings are temporary.
+- **Lab report** downloads a printable HTML file for the current workspace. Open it in a browser to print. Transient reports include traces and measurements.

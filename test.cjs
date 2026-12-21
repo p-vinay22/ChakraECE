@@ -310,3 +310,23 @@ close(branch8("Q", 100, 0.72), 5 / 340);
 close(branch8("M", 2, 1), 0);
 close(branch8("Q", 100, 0), 0);
 console.log("Generator, nonlinear device and power balance tests passed.");
+const { breadNetwork } = require("node:vm").runInNewContext(
+  src + ";({breadNetwork})",
+);
+const bench = [
+  { kind: "V", a: 0, b: 70, v: 5 },
+  { kind: "R", a: 3, b: 33, v: 1000 },
+  { kind: "W", a: 34, b: 35, v: 0 },
+  { kind: "R", a: 38, b: 78, v: 1000 },
+  { kind: "W", a: 74, b: 75, v: 0 },
+];
+const wired = breadNetwork(bench);
+close(wired.volts.get(wired.node(35)), 2.5);
+const split = breadNetwork(bench.filter((p) => p.a !== 34));
+close(split.volts.get(split.node(33)), 5);
+close(split.volts.get(split.node(35)), 0);
+assert.throws(
+  () => breadNetwork(bench.concat({ kind: "W", a: 0, b: 4 })),
+  /empty hole/,
+);
+console.log("Breadboard isolation and jumper checks passed");
