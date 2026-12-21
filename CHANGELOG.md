@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.8.0
+
+Added sine, square and triangle sources, diode and LED models, three-terminal NPN and NMOS switching, four teaching circuits and numerical regression tests.
+
 ## 0.7.0
 
 Added capacitor and inductor editing, zero-state step response, RC/RL/RLC examples, branch waveform inspection, CSV export and analytical regression tests.

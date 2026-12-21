@@ -1,6 +1,6 @@
 # ChakraECE · Pocket lab
 
-Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.7 uses no external libraries, remote services or analytics.
+Explore basic circuit and digital logic problems on a phone or desktop. Each experiment shows the formula, intermediate results and assumptions. Version 0.8 uses no external libraries, remote services or analytics.
 
 ## [Open ChakraECE](https://p-vinay22.github.io/ChakraECE/)
 
@@ -70,7 +70,7 @@ Edit `index.html` directly. Run `node test.cjs` with Node.js 18+ to check the an
 
 [DC circuits](https://p-vinay22.github.io/ChakraECE/#circuit) solves linear resistor networks by modified nodal analysis, with independent voltage and current sources. Ground is node 0. The solver handles up to 32 unknowns. It accepts a limited SPICE-style syntax and does not run a full SPICE engine.
 
-## [Visual DC circuit editor](https://p-vinay22.github.io/ChakraECE/#draw)
+## [Visual circuit editor](https://p-vinay22.github.io/ChakraECE/#draw)
 
 Open Draw for a working 5 V example. Tap R2, enter 2000 Ω and apply the change. The output rises from 2.5 V to about 3.33 V.
 
@@ -79,7 +79,7 @@ Open Draw for a working 5 V example. Tap R2, enter 2000 Ω and apply the change.
 - Choose Ground and tap a terminal. Valid circuits update automatically. Tap Simulate to check the circuit. Tap a wire to remove it. Undo keeps up to 60 prior edits in the current session.
 - The browser stores the latest drawing locally when possible. Export the generated .cir netlist to preserve connections and values. It does not contain coordinates.
 
-Supports up to 12 ideal R, L, C and independent source components combined. The netlist-only DC tool remains limited to R, V and I.
+Supports up to 12 components combined. The netlist-only DC tool remains limited to R, V and I.
 
 ## Step response in Draw
 
@@ -87,4 +87,13 @@ Supports up to 12 ideal R, L, C and independent source components combined. The 
 
 Select a component and voltage or current. Drag the cursor to inspect samples, zoom around it or export CSV. Time is in milliseconds. The diagram reports the final sample, which need not be steady state.
 
-All sources switch on together at zero. Capacitors start uncharged and inductor currents start at zero. The solver uses backward Euler for the first sample, then BDF2 with a constant step. Check convergence by repeating with 4000 steps or shortening the time span. Ideal discontinuities can produce step-size-dependent spikes. No nonlinear devices or parasitics are modeled.
+All sources switch on together at zero. Capacitors start uncharged and inductor currents start at zero. The solver uses backward Euler for the first sample, then BDF2 with a constant step. Check convergence by repeating with 4000 steps or shortening the time span. Ideal discontinuities can produce step-size-dependent spikes. Device parasitics are omitted.
+
+## Generators and devices in v0.8
+
+In [Draw](https://p-vinay22.github.io/ChakraECE/#draw), tap **Rectify** and select D1 current to inspect half-wave conduction. Select F1 on the diagram to change the waveform, frequency, offset and peak amplitude. Use at least 20 points per cycle. Try LED, NPN and NMOS for the other examples. Undo restores the previous drawing.
+
+- D and E use adjustable voltage knees with forward slopes of 5 Ω and 20 Ω respectively. LED highlighting is based on the last sample only.
+- Q is a forward-operation NPN model with a 0.7 V knee, 100 Ω base slope, adjustable current gain and a 10 Ω saturation branch. M is an idealized NMOS switch with a 5 Ω on resistance and adjustable threshold. The side pin is base or gate. The dot marks the collector or drain.
+- The solver iterates piecewise linear states and uses a small off-state conductance. It reports a failure if switching states do not settle. The models omit reverse operation, body diodes, breakdown, temperature and charge storage. Use a foundry simulator for physical design.
+- The .cir export uses custom records for the new devices. F records contain waveform, peak amplitude, frequency and offset. Q and M list collector/drain, control and emitter/source followed by gain or threshold. These records require conversion for external SPICE engines.

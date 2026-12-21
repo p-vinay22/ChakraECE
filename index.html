@@ -634,7 +634,7 @@
             stroke-linejoin="round"
           /></svg
         >Chakra<em>ECE</em></span
-      ><small>Pocket lab · v0.7</small>
+      ><small>Pocket lab · v0.8</small>
     </header>
     <div id="finder">
       <input
@@ -842,12 +842,22 @@ R3 out 0 2k</textarea
             ><button data-tool="I">Current</button
             ><button data-tool="C">Capacitor</button
             ><button data-tool="L">Inductor</button
+            ><button data-tool="D">Diode</button
+            ><button data-tool="E">LED</button><button data-tool="Q">NPN</button
+            ><button data-tool="M">NMOS</button
+            ><button data-tool="F">Generator</button
             ><button data-tool="G">Ground</button>
           </div>
           <div class="tools6" id="examples7">
             <button data-preset7="rc">RC charge</button
             ><button data-preset7="rl">RL rise</button
             ><button data-preset7="rlc">RLC ring</button>
+          </div>
+          <div class="tools6" style="margin-top: 6px">
+            <button data-load8="D">Rectify</button
+            ><button data-load8="E">LED</button
+            ><button data-load8="Q">NPN</button
+            ><button data-load8="M">NMOS</button>
           </div>
           <div id="tip6" role="status"></div>
           <svg
@@ -860,6 +870,20 @@ R3 out 0 2k</textarea
             ><button id="run6">Simulate</button>
           </div>
           <div id="edit6" hidden>
+            <div id="gen8" hidden>
+              <label
+                >Waveform<select id="shape8">
+                  <option>sine</option>
+                  <option>square</option>
+                  <option>triangle</option>
+                </select></label
+              >
+              <div class="row">
+                <label>Frequency (Hz)<input id="freq8" type="number" /></label
+                ><label>Offset (V)<input id="offset8" type="number" /></label>
+              </div>
+              <small>Set peak amplitude below.</small>
+            </div>
             <div class="row">
               <label id="unit6" for="val6"></label
               ><input type="number" id="val6" step="any" /><button id="apply6">
@@ -879,7 +903,7 @@ R3 out 0 2k</textarea
             ><button id="demo6">DC divider</button>
           </div>
           <div id="scope7" hidden>
-            <div class="row"><b>Step response</b><small>Time in ms</small></div>
+            <div class="row"><b>Time response</b><small>Time in ms</small></div>
             <div class="row">
               <label>Probe<select id="probe7"></select></label
               ><label
@@ -914,6 +938,26 @@ R3 out 0 2k</textarea
               relying on peak values.
             </details>
           </div>
+          <details>
+            <summary>Device and generator guide</summary>
+            The white dot marks the positive generator pin, diode anode,
+            collector or drain. The side pin is base or gate. The opposite end
+            is emitter or source. Tap a symbol to edit.
+            <p>
+              Diode and LED use an adjustable forward knee plus 5 Ω or 20 Ω
+              respectively. The LED glows above 0.1 mA at the final sample. NPN
+              uses a 0.7 V base knee with 100 Ω slope and adjustable β, limited
+              by 10 Ω saturation. NMOS switches to 5 Ω above the selected gate
+              threshold. Transistor models assume forward operation. The scope
+              shows collector or drain current.
+            </p>
+            <p>
+              Generator voltage = offset + peak × waveform. Use at least 20
+              samples per cycle. These teaching models omit breakdown,
+              parasitics, body diodes and temperature effects. Device and
+              generator exports use ChakraECE-specific records.
+            </p>
+          </details>
           <div id="out6" aria-live="polite"></div>
           <details>
             <summary>Generated netlist</summary>
@@ -1514,7 +1558,7 @@ R3 out 0 2k</textarea
           } else if (p.id[0] === "I") B[x][0] -= s * p.v;
           else {
             A[x][p.k] = A[p.k][x] = s;
-            B[p.k][0] = p.v;
+            B[p.k][0] = p.type === "F" ? drive8(p, step * dt) : p.v;
           }
         }
       }
@@ -1580,11 +1624,84 @@ R3 out 0 2k</textarea
       return { x, signals };
     }
     // Connectivity is explicit. Crossing wires and bends never create junctions.
+    function drive8(p, t) {
+      const phase = (t * p.hz) % 1;
+      const y =
+        p.wave === "square"
+          ? phase < 0.5
+            ? 1
+            : -1
+          : p.wave === "triangle"
+            ? 1 - 4 * Math.abs(phase - 0.5)
+            : Math.sin(2 * Math.PI * phase);
+      return p.offset + p.v * y;
+    }
+    // Piecewise linear DC and transient devices. Pin c is base or gate.
+    function devices8(parts, A, B, previous) {
+      const nonlinear = parts.filter((p) => "DEQM".includes(p.type));
+      if (!nonlinear.length) return solveSystem(A, B).flat();
+      let guess = previous;
+      const at = (x, k) => (k < 0 ? 0 : x[k]);
+      function model(p, x) {
+        const d = at(x, p.i) - at(x, p.j),
+          u = at(x, p.ctrl) - at(x, p.j);
+        const off = 1e-10;
+        // Current = g * drop + gm * control + constant.
+        if (p.type === "M") return [u > p.v ? 0.2 : off, 0, 0, 0];
+        if (p.type === "Q") {
+          if (u <= 0.7) return [off, 0, 0, off];
+          const gm = p.v / 100;
+          return d / 10 < gm * (u - 0.7)
+            ? [0.1, 0, 0, 0.01]
+            : [0, gm, -0.7 * gm, 0.01];
+        }
+        const g = p.type === "E" ? 0.05 : 0.2;
+        return d > p.v ? [g, 0, -g * p.v, 0] : [off, 0, 0, 0];
+      }
+      for (let pass = 0; pass < 24; pass++) {
+        const matrix = A.map((r) => r.slice()),
+          rhs = B.map((r) => r.slice());
+        function branch(i, j, c, g, gm, bias) {
+          for (const [row, s] of [
+            [i, 1],
+            [j, -1],
+          ])
+            if (row >= 0) {
+              if (i >= 0) matrix[row][i] += s * g;
+              if (j >= 0) matrix[row][j] -= s * (g + gm);
+              if (c >= 0) matrix[row][c] += s * gm;
+              rhs[row][0] -= s * bias;
+            }
+        }
+        for (const p of nonlinear) {
+          const [g, gm, bias, base] = (p.model = model(p, guess));
+          branch(p.i, p.j, p.ctrl, g, gm, bias);
+          if (base)
+            branch(p.ctrl, p.j, -1, base, 0, base === 0.01 ? -0.007 : 0);
+        }
+        const x = solveSystem(matrix, rhs).flat();
+        if (
+          nonlinear.every((p) => model(p, x).every((a, i) => a === p.model[i]))
+        ) {
+          for (const p of nonlinear) {
+            const [g, gm, bias, base] = p.model;
+            const d = at(x, p.i) - at(x, p.j),
+              u = at(x, p.ctrl) - at(x, p.j);
+            p.branch = g * d + gm * u + bias;
+            p.extra = base * u * (u - (base === 0.01 ? 0.7 : 0));
+          }
+          return x;
+        }
+        guess = x;
+      }
+      throw Error("Switching did not converge. Check bias and feedback paths.");
+    }
     function buildNetwork(board) {
       const pins = new Map(),
         connected = new Set();
       for (const p of board.parts)
-        for (const suffix of ["a", "b"]) pins.set(p.id + suffix, p.id + suffix);
+        for (const suffix of /^[QM]/.test(p.id) ? ["a", "b", "c"] : ["a", "b"])
+          pins.set(p.id + suffix, p.id + suffix);
       if (!pins.size)
         throw Error("Choose a component above, then tap the grid to place it.");
       const root = (pin) => {
@@ -1617,10 +1734,18 @@ R3 out 0 2k</textarea
             throw Error(
               p.id + " is bypassed. Check the wires joining its terminals.",
             );
-          return [p.id, a, b, p.value].join(" ");
+          if (p.id[0] === "F")
+            return [p.id, a, b, p.wave, p.value, p.hz, p.offset].join(" ");
+          return [
+            p.id,
+            a,
+            ...(nodes.has(p.id + "c") ? [nodes.get(p.id + "c")] : []),
+            b,
+            p.value,
+          ].join(" ");
         })
         .join("\n");
-      const solution = board.parts.some((p) => /^[CL]/.test(p.id))
+      const solution = board.parts.some((p) => /^[CLDEQMF]/.test(p.id))
         ? transient(board, nodes)
         : dcSolve(source);
       return { ...solution, nodes, source };
@@ -1634,7 +1759,15 @@ R3 out 0 2k</textarea
       const dt = ms / 1000 / steps;
       const names = [...new Set(nodes.values())].filter((n) => n !== "0");
       let size = names.length;
-      const parts = board.parts.map(({ id, value }) => {
+      const dynamic = board.parts.some((p) => /^[CLF]/.test(p.id));
+      const parts = board.parts.map(({ id, value, hz, wave, offset }) => {
+        if (
+          id[0] === "F" &&
+          (!(hz > 0) || hz * dt > 0.05 || !Number.isFinite(offset))
+        )
+          throw Error(
+            "Generator needs at least 20 samples per cycle. Reduce frequency or duration, or add steps.",
+          );
         const type = id[0],
           a = nodes.get(id + "a"),
           b = nodes.get(id + "b");
@@ -1654,7 +1787,11 @@ R3 out 0 2k</textarea
           v: value,
           i: names.indexOf(a),
           j: names.indexOf(b),
-          k: type === "V" ? size++ : -1,
+          k: "VF".includes(type) ? size++ : -1,
+          ctrl: names.indexOf(nodes.get(id + "c")),
+          hz,
+          wave,
+          offset,
           g,
           drop: 0,
           current: 0,
@@ -1682,7 +1819,8 @@ R3 out 0 2k</textarea
       let A = stamp();
       const volts = new Map([["0", 0]]),
         time = [];
-      for (let step = 1; step <= steps; step++) {
+      let previous = Array(size).fill(0);
+      for (let step = 1; step <= (dynamic ? steps : 1); step++) {
         if (step === 2) {
           // dX/dt = (3 Xn - 4 Xprev + Xolder)/(2 dt)
           for (const p of parts) {
@@ -1694,7 +1832,7 @@ R3 out 0 2k</textarea
         const B = Array.from({ length: size }, () => [0]);
         for (const p of parts) {
           if (p.k >= 0) {
-            B[p.k][0] = p.v;
+            B[p.k][0] = p.type === "F" ? drive8(p, step * dt) : p.v;
             continue;
           }
           p.bias =
@@ -1708,13 +1846,13 @@ R3 out 0 2k</textarea
           if (p.i >= 0) B[p.i][0] -= p.bias;
           if (p.j >= 0) B[p.j][0] += p.bias;
         }
-        const x = solveSystem(A, B).flat();
+        const x = (previous = devices8(parts, A, B, previous));
         names.forEach((name, i) => volts.set(name, x[i]));
         time.push((step * ms) / steps);
         for (const p of parts) {
           p.drop = volts.get(p.a) - volts.get(p.b);
-          p.current = p.k >= 0 ? x[p.k] : p.g * p.drop + p.bias;
-          p.watts = p.current * p.drop;
+          p.current = p.branch ?? (p.k >= 0 ? x[p.k] : p.g * p.drop + p.bias);
+          p.watts = p.current * p.drop + (p.extra || 0);
           if (!Number.isFinite(p.watts))
             throw Error(
               "Numerical overflow. Check component values and time scale.",
@@ -1723,7 +1861,7 @@ R3 out 0 2k</textarea
           p.amps.push(p.current);
         }
       }
-      return { volts, parts, time };
+      return { volts, parts, time: dynamic ? time : null };
     }
     // UI
     const $ = (s) => document.querySelector(s);
@@ -2818,26 +2956,42 @@ plot(f,gain)`,
       bends = [];
     }
     function coords(p, end) {
+      if (end === "c")
+        return [p.x + [0, -60, 0, 60][p.r], p.y + [60, 0, -60, 0][p.r]];
       const d = end === "a" ? -60 : 60;
       return [p.x + [d, 0, -d, 0][p.r], p.y + [0, d, 0, -d][p.r]];
     }
     function fit(p) {
-      const w = p.r % 2 ? 40 : 80,
-        h = p.r % 2 ? 80 : 40;
+      const w = /^[QM]/.test(p.id) ? 80 : p.r % 2 ? 40 : 80,
+        h = /^[QM]/.test(p.id) ? 80 : p.r % 2 ? 80 : 40;
       p.x = Math.min(360 - w, Math.max(w, p.x));
       p.y = Math.min(400 - h, Math.max(h, p.y));
       return board.parts.every(
         (q) =>
           q.id === p.id ||
-          Math.abs(p.x - q.x) >= w + (q.r % 2 ? 40 : 80) ||
-          Math.abs(p.y - q.y) >= h + (q.r % 2 ? 80 : 40),
+          Math.abs(p.x - q.x) >=
+            w + (/^[QM]/.test(q.id) ? 80 : q.r % 2 ? 40 : 80) ||
+          Math.abs(p.y - q.y) >=
+            h + (/^[QM]/.test(q.id) ? 80 : q.r % 2 ? 80 : 40),
       );
     }
-    const units6 = { C: "F", L: "H", R: "Ω", I: "A", V: "V" };
+    const units6 = {
+      D: "V",
+      E: "V",
+      Q: "β",
+      M: "V",
+      F: "V",
+      C: "F",
+      L: "H",
+      R: "Ω",
+      I: "A",
+      V: "V",
+    };
     function paint6() {
       const points = new Map();
       for (const p of board.parts)
-        for (const end of ["a", "b"]) points.set(p.id + end, coords(p, end));
+        for (const end of /^[QM]/.test(p.id) ? ["a", "b", "c"] : ["a", "b"])
+          points.set(p.id + end, coords(p, end));
       let svg =
         '<defs><pattern id="dots6" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.1" fill="#36516f"/></pattern></defs><rect x="10" y="10" width="340" height="380" fill="url(#dots6)"/>';
       board.wires.forEach(({ a, b, via }, i) => {
@@ -2854,19 +3008,46 @@ plot(f,gain)`,
           type = id[0],
           vertical = r % 2;
         const glyph =
-          type === "C"
-            ? '<path d="M-24 0H-5M-5 -18V18M5 -18V18M5 0H24"/>'
-            : type === "L"
-              ? '<path d="M-24 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0"/>'
-              : type === "R"
-                ? '<path d="M-24 0l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9"/>'
-                : '<circle r="24"/><path d="' +
-                  (type === "V"
-                    ? "M-16 0h11m-5.5 -5.5v11M6 0h10"
-                    : "M-14 0H14M5 -8L14 0L5 8") +
-                  '"/>';
+          type === "D" || type === "E"
+            ? '<path d="M-24 0H24M14 -15V15"/><path d="M-13 -14V14L13 0Z" fill="' +
+              (type === "E" &&
+              answer?.parts.find((q) => q.id === id)?.current > 0.0001
+                ? "#ff775f"
+                : "#5ef1c4") +
+              '"/>' +
+              (type === "E"
+                ? '<path d="M-6 -19l10 -10m-7 0h7v7M8 -15l10 -10m-7 0h7v7"/>'
+                : "")
+            : type === "Q"
+              ? '<path d="M0 60V10M-19 10H19M-24 0L-10 10M10 10L24 0M15 0H24V9"/>'
+              : type === "M"
+                ? '<path d="M0 60V13M-17 13H17M-24 0H-16V6H16V0H24"/>'
+                : type === "F"
+                  ? '<circle r="24"/><path d="M-17 0Q-8 -21 0 0T17 0"/>'
+                  : type === "C"
+                    ? '<path d="M-24 0H-5M-5 -18V18M5 -18V18M5 0H24"/>'
+                    : type === "L"
+                      ? '<path d="M-24 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0 a6 9 0 0 1 12 0"/>'
+                      : type === "R"
+                        ? '<path d="M-24 0l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9"/>'
+                        : '<circle r="24"/><path d="' +
+                          (type === "V"
+                            ? "M-16 0h11m-5.5 -5.5v11M6 0h10"
+                            : "M-14 0H14M5 -8L14 0L5 8") +
+                          '"/>';
         svg += `<g data-body="${id}" transform="translate(${x} ${y}) rotate(${r * 90})" stroke="${chosen === id ? "#ffc577" : "#dcf4ff"}" stroke-width="2.6" fill="#071424"><rect x="-39" y="-22" width="78" height="44" fill="transparent" stroke="none"/><path d="M-60 0H-24M24 0H60"/>${glyph}<circle cx="-33" cy="0" r="2.5" fill="white"/></g>`;
-        const tx = vertical ? x + (x > 200 ? -53 : 53) : x;
+        const tx = vertical
+          ? x +
+            (type === "F" && x >= 140
+              ? -53
+              : "QM".includes(type)
+                ? r === 1
+                  ? 54
+                  : -54
+                : x > 200
+                  ? -53
+                  : 53)
+          : x;
         svg += label(
           tx,
           y + (vertical ? -5 : -23),
@@ -2947,6 +3128,12 @@ plot(f,gain)`,
         btn.setAttribute("aria-pressed", btn.dataset.tool === mode);
       const p = current6();
       if (p) {
+        $("#gen8").hidden = p.id[0] !== "F";
+        if (!$("#gen8").hidden) {
+          $("#freq8").value = p.hz;
+          $("#offset8").value = p.offset;
+          $("#shape8").value = p.wave;
+        }
         $("#val6").value = Number(
           (p.value * ({ C: 1e6, L: 1000 }[p.id[0]] || 1)).toPrecision(12),
         );
@@ -3010,7 +3197,19 @@ plot(f,gain)`,
           x,
           y,
           r: "RL".includes(mode) ? 0 : 1,
-          value: { C: 1e-6, L: 0.01, V: 5, I: 0.001, R: 1000 }[mode],
+          ...(mode === "F" ? { wave: "sine", hz: 500, offset: 0 } : {}),
+          value: {
+            D: 0.7,
+            E: 1.9,
+            Q: 100,
+            M: 2,
+            F: 5,
+            C: 1e-6,
+            L: 0.01,
+            V: 5,
+            I: 0.001,
+            R: 1000,
+          }[mode],
         };
         if (!fit(p))
           return refresh6("Choose more space away from other parts.");
@@ -3074,10 +3273,18 @@ plot(f,gain)`,
     $("#apply6").onclick = () => {
       const v =
         $("#val6").valueAsNumber * ({ C: 1e-6, L: 1e-3 }[chosen[0]] || 1);
-      if (!Number.isFinite(v) || ("RCL".includes(chosen[0]) && v <= 0))
+      if (!Number.isFinite(v) || ("RCLDEQMF".includes(chosen[0]) && v <= 0))
         return ($("#tip6").textContent =
-          "Enter a valid number. R, C and L must be positive.");
+          "Enter a valid number. Only DC sources can be zero or negative.");
+      const isGen = chosen[0] === "F";
+      const hz = $("#freq8").valueAsNumber,
+        offset = $("#offset8").valueAsNumber;
+      if (isGen && (!(hz > 0) || !Number.isFinite(offset)))
+        return ($("#tip6").textContent =
+          "Enter a positive frequency and finite offset.");
       checkpoint();
+      if (isGen)
+        Object.assign(current6(), { hz, offset, wave: $("#shape8").value });
       current6().value = v;
       refresh6("Value updated.");
     };
@@ -3127,7 +3334,7 @@ plot(f,gain)`,
             Array.isArray(saved.parts) &&
             saved.parts.every(
               (p) =>
-                /^[RVICL]\d+$/.test(p.id) &&
+                /^[RVICLDEQMF]\d+$/.test(p.id) &&
                 [p.x, p.y, p.value, p.r].every(Number.isFinite),
             ) &&
             Array.isArray(saved.wires) &&
@@ -3187,7 +3394,7 @@ plot(f,gain)`,
       );
     }
     function sync7() {
-      const dynamic = board.parts.some((p) => /^[CL]/.test(p.id));
+      const dynamic = board.parts.some((p) => /^[CLF]/.test(p.id));
       $("#scope7").hidden = !dynamic;
       $("#resultTitle").textContent = dynamic ? "End of sweep" : "DC results";
       $("#duration7").value = board.ms ?? 5;
@@ -3199,7 +3406,7 @@ plot(f,gain)`,
         for (const p of answer.parts) probe.add(new Option(p.id, p.id));
         probe.value = answer.parts.some((p) => p.id === old)
           ? old
-          : answer.parts.find((p) => /^[CL]/.test(p.id)).id;
+          : answer.parts.find((p) => /^[CLF]/.test(p.id)).id;
         $("#dt7").textContent =
           "Step " +
           eng(answer.time[0] / 1000, "s") +
@@ -3223,6 +3430,68 @@ plot(f,gain)`,
     };
     for (const button of document.querySelectorAll("[data-preset7]"))
       button.onclick = () => loadTransient(button.dataset.preset7);
+    function load8(kind) {
+      checkpoint();
+      clearTool();
+      const transistor = "QM".includes(kind);
+      board = demoBoard();
+      board.ms = 4;
+      const [source, r, device] = board.parts;
+      r.value = 330;
+      device.id = kind + "1";
+      device.value = { D: 0.7, E: 1.9, Q: 100, M: 2 }[kind];
+      if (!transistor) {
+        source.id = "F1";
+        source.wave = kind === "E" ? "square" : "sine";
+        source.hz = 500;
+        source.offset = 0;
+      } else {
+        source.x = 40;
+        device.x = 280;
+        board.parts.push({
+          id: "F1",
+          x: 140,
+          y: 260,
+          r: 1,
+          value: transistor && kind === "Q" ? 0.36 : 2.5,
+          hz: 500,
+          offset: kind === "Q" ? 0.36 : 2.5,
+          wave: "square",
+        });
+      }
+      board.wires = [
+        { a: source.id + "a", b: "R1a", via: [[source.x, 80]] },
+        { a: "R1b", b: device.id + "a", via: [[device.x, 80]] },
+        {
+          a: device.id + "b",
+          b: source.id + "b",
+          via: [
+            [device.x, 340],
+            [source.x, 340],
+          ],
+        },
+      ];
+      if (transistor)
+        board.wires.push(
+          { a: "F1a", b: device.id + "c", via: [] },
+          {
+            a: "F1b",
+            b: source.id + "b",
+            via: [
+              [140, 340],
+              [40, 340],
+            ],
+          },
+        );
+      board.ground = source.id + "b";
+      $("#probe7").replaceChildren();
+      $("#quantity7").value = transistor ? "voltage" : "amps";
+      refresh6();
+      $("#probe7").value = device.id;
+      trace7();
+    }
+    for (const btn of document.querySelectorAll("[data-load8]"))
+      btn.onclick = () => load8(btn.dataset.load8);
     const ids = [
       "rc",
       "divider",
@@ -3259,7 +3528,7 @@ plot(f,gain)`,
       "matlab numerical lab script code fft signal plot graph matrices matrix equations",
       "signal block simulation scope filter",
       "spice dc circuit solver nodal resistor",
-      "schematic visual editor wire voltage resistor capacitor inductor transient waveform oscilloscope",
+      "schematic visual editor wire voltage resistor capacitor inductor transient waveform oscilloscope diode led transistor bjt npn mosfet generator",
     ];
     const memory = new Map();
     function remember() {

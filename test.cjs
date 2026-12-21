@@ -274,3 +274,39 @@ for (const type of ["rc", "rl", "rlc"]) {
     errors[1] < errors[0] && errors[1] < (type === "rlc" ? 0.01 : 0.001),
   );
 }
+const { drive8 } = require("node:vm").runInNewContext(src + ";({drive8})");
+for (const wave of ["sine", "square", "triangle"]) {
+  const gen = { wave, v: 2, hz: 1, offset: 1 };
+  close(drive8(gen, wave === "triangle" ? 0.5 : 0.25), 3);
+  close(drive8(gen, wave === "triangle" ? 0 : 0.75), -1);
+}
+function branch8(type, value, control = 0) {
+  const parts = [
+    { id: "V1", value: 5 },
+    { id: "R1", value: 330 },
+    { id: type + "1", value },
+  ];
+  const wires = [
+    { a: "V1a", b: "R1a" },
+    { a: "R1b", b: type + "1a" },
+    { a: type + "1b", b: "V1b" },
+  ];
+  if ("QM".includes(type)) {
+    parts.push({ id: "V2", value: control });
+    wires.push({ a: "V2a", b: type + "1c" }, { a: "V2b", b: "V1b" });
+  }
+  const sol = buildNetwork({ parts, wires, ground: "V1b" });
+  close(
+    sol.parts.reduce((s, p) => s + p.watts, 0),
+    0,
+  );
+  return sol.parts[2].current;
+}
+close(branch8("D", 0.7), 4.3 / 335);
+close(branch8("E", 1.9), 3.1 / 350);
+close(branch8("M", 2, 5), 5 / 335);
+close(branch8("Q", 100, 0.705), 0.005);
+close(branch8("Q", 100, 0.72), 5 / 340);
+close(branch8("M", 2, 1), 0);
+close(branch8("Q", 100, 0), 0);
+console.log("Generator, nonlinear device and power balance tests passed.");
