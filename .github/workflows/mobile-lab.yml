@@ -1,0 +1,25 @@
+name: Mobile Lab APKs
+on:
+  push:
+    paths:
+      - 'MobileLab/**'
+      - '.github/workflows/mobile-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: bash MobileLab/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-Lab
+          path: MobileLab/out/*.apk
+          if-no-files-found: error
