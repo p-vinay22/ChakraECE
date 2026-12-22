@@ -16,11 +16,13 @@ public class Main extends Lab implements LocationListener {
   Button toggle;
   boolean running;
   MapView map;
+  boolean chart = true;
   TextView summary;
   ArrayList<Point> points = new ArrayList<>();
   File log;
 
   static class Point {
+    float x, y;
     double lat, lon;
     int db;
     String row;
@@ -39,24 +41,29 @@ public class Main extends Lab implements LocationListener {
     screen(
         "02   •   RADIO",
         "DeadZone",
-        "Walk a route outdoors. Keep this screen open to pair GPS fixes with available cellular"
-            + " readings.",
+        "Find where your mobile signal is strongest. Check here or record an outdoor walk.",
         0xff76caff);
     gps = getSystemService(LocationManager.class);
     radio = getSystemService(TelephonyManager.class);
     log = new File(getFilesDir(), "route.csv");
     say("Survey paused");
+    primary("Check signal here", () -> measure(null));
+    action("How does this work?", this::help);
     map = new MapView();
     map.setBackground(box(0xff12233b));
-    add(map, 260);
+    add(map, 190);
+    action(
+        "Switch chart / GPS route",
+        () -> {
+          chart = !chart;
+          map.invalidate();
+        });
+    action("Find best or weakest point", this::places);
     summary = label("", 15, ink);
-    label(
-        "Green ≥ −95   •   Amber ≥ −110   •   Red below −110 dBm   •   Grey unavailable",
-        13,
-        muted);
+    label("Green • strong    Orange • moderate    Red • weak    Grey • unavailable", 13, muted);
     toggle =
         primary(
-            "Start survey",
+            "Start recording a walk",
             () -> {
               if (running) stop();
               else start();
@@ -108,14 +115,121 @@ public class Main extends Lab implements LocationListener {
   }
 
   void refresh() {
-    int weak = 0, known = 0;
-    for (Point p : points)
-      if (p.db != 0) {
-        known++;
-        if (p.db < -110) weak++;
+    int good = 0, fair = 0, weak = 0, total = 0, best = -200, worst = 0;
+    for (Point q : points)
+      if (q.db != 0) {
+        total += q.db;
+        best = Math.max(best, q.db);
+        worst = Math.min(worst, q.db);
+        if (q.db < -110) weak++;
+        else if (q.db < -95) fair++;
+        else good++;
       }
-    summary.setText(points.size() + " fixes   /   " + known + " readings   /   " + weak + " weak");
+    int n = good + fair + weak;
+    summary.setText(
+        n == 0
+            ? "Start a walk or check your signal here."
+            : good
+                + " strong   •   "
+                + fair
+                + " moderate   •   "
+                + weak
+                + " weak\nBest "
+                + best
+                + "   /   Average "
+                + Math.round((double) total / n)
+                + "   /   Worst "
+                + worst
+                + " dBm");
+    if (points.size() > n)
+      summary.append("\n" + (points.size() - n) + " locations without a reading");
+    if (!running)
+      say(
+          points.isEmpty()
+              ? "Ready • check the signal anywhere"
+              : "Paused   •   Last saved point\n" + describe(points.get(points.size() - 1)));
     map.invalidate();
+  }
+
+  String describe(Point p) {
+    return new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+            .format(new Date(Long.parseLong(p.row.split(",")[0])))
+        + "   •   "
+        + Survey.grade(p.db)
+        + (p.db == 0 ? "" : "   " + p.db + " dBm  " + p.row.split(",")[4]);
+  }
+
+  void help() {
+    new android.app.AlertDialog.Builder(this)
+        .setTitle("How to read DeadZone")
+        .setMessage(
+            "1. Tap Check signal to see what your phone reports now. No GPS point is saved.\n\n"
+                + "2. Start a walk outside and keep the app visible. A dot marks each GPS fix."
+                + " Close dots can overlap, even if you are still.\n\n"
+                + "3. Pause and switch to the signal chart. Taller bars mean stronger readings. Tap"
+                + " a bar or dot for details.\n\n"
+                + "−80 is stronger than −110 dBm. Green is strong, orange moderate, red weak. Grey"
+                + " means Android gave no reading. These are rough categories, not a speed"
+                + " test.\n\n"
+                + "The route shows all saved walks. Export before clearing to start fresh.")
+        .setPositiveButton("Got it", null)
+        .show();
+  }
+
+  void places() {
+    if (points.isEmpty()) {
+      help();
+      return;
+    }
+    String[] labels = {"Best signal", "Weakest signal", "Most recent"};
+    new android.app.AlertDialog.Builder(this)
+        .setTitle("Inspect a saved point")
+        .setItems(
+            labels,
+            (d, i) -> {
+              Point pick = i == 2 ? points.get(points.size() - 1) : null;
+              if (i != 2)
+                for (Point q : points)
+                  if (q.db != 0 && (pick == null || (i == 0 ? q.db > pick.db : q.db < pick.db)))
+                    pick = q;
+              if (pick == null) {
+                say("No measured signal yet");
+                return;
+              }
+              details(pick);
+            })
+        .show();
+  }
+
+  void details(Point q) {
+    String[] f = q.row.split(",");
+    android.app.AlertDialog.Builder dialog =
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(describe(q))
+            .setMessage(
+                new Date(Long.parseLong(f[0])).toString()
+                    + "\nGPS accuracy ±"
+                    + f[3]
+                    + " m\n"
+                    + q.lat
+                    + ", "
+                    + q.lon
+                    + "\n\nOpening Maps shares this point with your map app.")
+            .setNegativeButton("Close", null);
+    dialog.setPositiveButton(
+        "Open in Maps",
+        (d, w) -> {
+          try {
+            String xy = q.lat + "," + q.lon;
+            startActivity(
+                new android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("geo:" + xy + "?q=" + xy)));
+          } catch (Exception e) {
+            say("No maps app found");
+          }
+        });
+    dialog.show();
   }
 
   void start() {
@@ -148,7 +262,7 @@ public class Main extends Lab implements LocationListener {
       gps.removeUpdates(this);
       running = false;
       toggle.setText("Resume survey");
-      say("Survey paused");
+      refresh();
     }
   }
 
@@ -164,6 +278,10 @@ public class Main extends Lab implements LocationListener {
       say("Export and clear this survey before continuing.");
       return;
     }
+    measure(l);
+  }
+
+  void measure(Location l) {
     int db = 0;
     String tech = "unknown", op = "";
     try {
@@ -185,6 +303,13 @@ public class Main extends Lab implements LocationListener {
         }
     } catch (RuntimeException e) {
       tech = "unavailable";
+    }
+    String reading =
+        Survey.grade(db)
+            + (db == 0 ? " • Android gave no LTE or 5G value" : " • " + tech + "  " + db + " dBm");
+    if (l == null) {
+      say("Current signal   /   " + reading + "\nNo location saved by this check");
+      return;
     }
     String row =
         l.getTime()
@@ -208,16 +333,34 @@ public class Main extends Lab implements LocationListener {
     }
     points.add(new Point(row));
     refresh();
-    say(
-        (db == 0 ? "No LTE / NR reading" : tech + "   " + db + " dBm")
-            + "   •   GPS ±"
-            + Math.round(l.getAccuracy())
-            + " m");
+    say(("Recording • " + reading) + "   •   GPS ±" + Math.round(l.getAccuracy()) + " m");
   }
 
   class MapView extends View {
     MapView() {
       super(Main.this);
+    }
+
+    public boolean onTouchEvent(MotionEvent e) {
+      if (e.getAction() == MotionEvent.ACTION_UP) {
+        performClick();
+        Point best = null;
+        double min = dp(28);
+        for (Point q : points) {
+          double dist = Math.hypot(q.x - e.getX(), chart ? 0 : q.y - e.getY());
+          if (dist < min) {
+            min = dist;
+            best = q;
+          }
+        }
+        if (best != null) details(best);
+      }
+      return true;
+    }
+
+    public boolean performClick() {
+      super.performClick();
+      return true;
     }
 
     protected void onDraw(Canvas c) {
@@ -230,9 +373,32 @@ public class Main extends Lab implements LocationListener {
       }
       p.setColor(muted);
       p.setTextSize(dp(13));
-      c.drawText("N ↑    /    GPS points", dp(14), dp(24), p);
+      c.drawText(
+          chart ? "Signal over time  •  tap a bar" : "N ↑   /   Tap a GPS point",
+          dp(14),
+          dp(24),
+          p);
       if (points.isEmpty()) {
         c.drawText("Your route will appear here", dp(14), h / 2, p);
+        return;
+      }
+      if (chart) {
+        float step = (w - dp(30)) / (float) points.size();
+        float floor = h - dp(34);
+        for (int i = 0; i < points.size(); i++) {
+          Point q = points.get(i);
+          q.x = dp(15) + (i + .5f) * step;
+          q.y =
+              floor
+                  - (h - dp(74))
+                      * (q.db == 0 ? .035f : Math.min(1, Math.max(.06f, (q.db + 140) / 85f)));
+          p.setColor(Survey.color(q.db));
+          p.setStrokeWidth(Math.max(1, Math.min(dp(15), step * .72f)));
+          c.drawLine(q.x, floor, q.x, q.y, p);
+        }
+        p.setColor(muted);
+        c.drawText("Oldest", dp(12), h - dp(10), p);
+        c.drawText("Latest", w - dp(60), h - dp(10), p);
         return;
       }
       Point a = points.get(0);
@@ -246,13 +412,13 @@ public class Main extends Lab implements LocationListener {
       }
       double scale =
           Math.min(
-              (w - dp(44)) / Math.max(50, right - left), (h - dp(88)) / Math.max(50, top - bot));
+              (w - dp(44)) / Math.max(12, right - left), (h - dp(88)) / Math.max(12, top - bot));
       c.drawText("Width ≈ " + Math.round(w / scale) + " m", dp(14), h - dp(12), p);
       for (Point q : points) {
         p.setColor(Survey.color(q.db));
         c.drawCircle(
-            (float) (w / 2 + scale * (Survey.east(q.lon, a.lon, a.lat) - (left + right) / 2)),
-            (float) (h / 2 - scale * ((q.lat - a.lat) * 111320 - (bot + top) / 2)),
+            q.x = (float) (w / 2 + scale * (Survey.east(q.lon, a.lon, a.lat) - (left + right) / 2)),
+            q.y = (float) (h / 2 - scale * ((q.lat - a.lat) * 111320 - (bot + top) / 2)),
             dp(5),
             p);
       }

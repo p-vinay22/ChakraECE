@@ -26,6 +26,11 @@ class Check {
     assert Survey.color(-111) != Survey.color(-110);
     assert Math.abs(Survey.east(1, 0, 60) - 55660) < .01;
     int[][] f = {{0}, {0xffffff}};
+    assert Survey.grade(-110).equals("Moderate")
+        && Survey.grade(-95).equals("Strong")
+        && Survey.grade(0).equals("Unavailable")
+        && Survey.grade(-111).equals("Weak");
+    assert Fusion.fuse(f, 0, 1, 3) == 0xffffff && Fusion.fuse(f, 0, 1, 4) == 0;
     assert Fusion.fuse(f, 0, 1, 0) == 0xff808080;
     assert Fusion.fuse(new int[][] {{0}, {0x808080}}, 0, 1, 1) == 0xff7f7f7f;
     int[][] g = new int[2][9];

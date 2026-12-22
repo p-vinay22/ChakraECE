@@ -4,8 +4,9 @@ cd "$(dirname "$0")"
 export PATH="${BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}:$PATH"
 jar=${ANDROID_JAR:-$ANDROID_HOME/platforms/android-35/android.jar}
 mkdir -p out/test
-java com.sun.tools.javac.Main -d out/test SonicVault/Modem.java PixelForge/Fusion.java DeadZone/Survey.java tests/*.java
+java com.sun.tools.javac.Main -d out/test SonicVault/Modem.java SonicVault/Compact.java PixelForge/Fusion.java DeadZone/Survey.java tests/*.java
 java -ea -cp out/test lab.Check
+java -Xmx32m -ea -cp out/test lab.CompactTest
 if [ ! -f out/test.p12 ]; then
 keytool -genkeypair -keystore out/test.p12 -storepass android -alias lab -keyalg RSA -validity 3650 -dname "CN=MobileLab Test"
 fi

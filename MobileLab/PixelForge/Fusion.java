@@ -15,6 +15,13 @@ class Fusion {
   }
 
   static int fuse(int[][] frames, int i, int w, int mode) {
+    if (mode == 3 || mode == 4) {
+      int best = frames[0][i];
+      for (int[] frame : frames)
+        if (mode == 3 ? light(frame[i]) > light(best) : light(frame[i]) < light(best))
+          best = frame[i];
+      return best;
+    }
     double red = 0, green = 0, blue = 0, total = 0;
     for (int[] a : frames) {
       int p = a[i];
